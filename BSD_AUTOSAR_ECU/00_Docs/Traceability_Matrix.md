@@ -8,29 +8,41 @@
 
 ## 1. End-to-End Traceability (System → SWC → Code → Test)
 
-| System Req | SWC Req | SWC / Module | Test Case ID(s) | Test Level | Status |
-| --- | --- | --- | --- | --- | --- |
-| **FR-01** | `RIN-FR-07`, `ALG-FR-04` | `BSD_RadarInput_SWC`, `BSD_Algorithm_SWC` | `MIL-RIN-01`, `MIL-RIN-07`, `ALG-TC-01`, `ALG-TC-02` | MIL, SIL | Not Run |
-| **FR-02** | `ALG-FR-04` | `BSD_Algorithm_SWC` (`RE_Algorithm_Run`) | `ALG-TC-02` | MIL, SIL | Not Run |
-| **FR-03** | `ALG-FR-06`, `VSG-FR-10` | `BSD_Algorithm_SWC`, `BSD_VehicleSignals_SWC` | `ALG-TC-03`, `VSG-TC-03` | MIL, SIL | Not Run |
-| **FR-04** | `ALG-FR-05` | `BSD_Algorithm_SWC` (`RE_Algorithm_Run`) | `ALG-TC-01`, `ALG-TC-05` | MIL, SIL | Not Run |
-| **FR-05** | `WRN-FR-03`..`WRN-FR-06` | `BSD_Warning_SWC` (`Warning_Step`) | `WRN-TC-01`..`WRN-TC-04` | MIL, SIL, Unit | Not Run |
-| **FR-06** | `RIN-FR-01`..`RIN-FR-06` | `BSD_RadarInput_SWC`, `Com` | `MIL-RIN-02`..`MIL-RIN-06` | MIL, SIL, Unit | PASS (SIL) |
-| **FR-07** | `VSG-FR-01`, `VSG-FR-06`, `VSG-FR-07` | `BSD_VehicleSignals_SWC` (`VehicleSignals_Step`) | `VSG-TC-01`, `VSG-TC-02`, `VSG-TC-09` | MIL, SIL | PASS (SIL)|
-| **FR-08** | `VSG-FR-02`, `VSG-FR-10`, `VSG-FR-11` | `BSD_VehicleSignals_SWC` (`VehicleSignals_Step`) | `VSG-TC-03`, `VSG-TC-04` | MIL, SIL | PASS (SIL) |
-| **FR-09** | `WRN-FR-02` | `BSD_Warning_SWC`, `Com` (`0x300`) | `WRN-TC-01`, `WRN-TC-03` | MIL, SIL, Integration | Not Run |
-| **FR-10** | `WRN-FR-03`..`WRN-FR-06` | `BSD_Warning_SWC`, `Com` (`0x301`) | `WRN-TC-02`, `WRN-TC-04` | MIL, SIL, Integration | Not Run |
-| **FR-11** | `ALG-FR-10`, `RIN-FR-12`, `VSG-FR-19`, `WRN-FR-08`, `DIA-FR-08` | `MyRTOS` / `main.c` | Code Review (20 ms task period) | Static Review | Not Run |
-| **FR-12** | `VSG-FR-03`, `VSG-FR-12`, `VSG-FR-13` | `BSD_VehicleSignals_SWC` | `VSG-TC-05`, `VSG-TC-06` | MIL, SIL | PASS (SIL)|
-| **FR-13** | `VSG-FR-04`, `VSG-FR-08`, `VSG-FR-09` | `BSD_VehicleSignals_SWC` | `VSG-TC-07`, `VSG-TC-08` | MIL, SIL | PASS (SIL) |
-| **FR-14** | `ALG-FR-08`, `ALG-FR-09` | `BSD_Algorithm_SWC` | `ALG-TC-06`, `ALG-TC-07` | MIL, SIL | Not Run |
-| **FR-15** | `DIA-FR-01`..`DIA-FR-07`, `ALG-FR-03`, `ALG-FR-12` | `BSD_Diagnostic_SWC`, `BSD_Algorithm_SWC` | `DIA-TC-01`..`DIA-TC-05`, `ALG-TC-08`, `ALG-TC-09` | MIL, SIL, Fault Injection | Not Run |
+| System Req | SWC Req | SWC / Module | Test Case ID(s) | Test Level | Report | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| **FR-01** | `RIN-FR-07`, `ALG-FR-04` | `BSD_RadarInput_SWC`, `BSD_Algorithm_SWC` | `rin_tc01`, `rin_tc07`, `alg_tc01`, `alg_tc02` | SIL | `rin_sil_report.html`, `alg_sil_report.html` | **PASS (SIL)** |
+| **FR-02** | `ALG-FR-04` | `BSD_Algorithm_SWC` (`RE_Algorithm_Run`) | `alg_tc02` | SIL | `alg_sil_report.html` | **PASS (SIL)** |
+| **FR-03** | `ALG-FR-06`, `VSG-FR-10` | `BSD_Algorithm_SWC`, `BSD_VehicleSignals_SWC` | `alg_tc03`, `vsg_tc03` | SIL | `alg_sil_report.html`, `vsg_sil_report.html` | **PASS (SIL)** |
+| **FR-04** | `ALG-FR-05` | `BSD_Algorithm_SWC` (`RE_Algorithm_Run`) | `alg_tc01`, `alg_tc05` | SIL | `alg_sil_report.html` | **PASS (SIL)** |
+| **FR-05** | `WRN-FR-03..WRN-FR-06` | `BSD_Warning_SWC` (`Warning_Step`) | `wrn_tc01..wrn_tc04` | SIL | `wrn_sil_report.html` | **PASS (SIL)** |
+| **FR-06** | `RIN-FR-01..RIN-FR-06` | `BSD_RadarInput_SWC`, `Com` | `rin_tc02..rin_tc06` | SIL | `rin_sil_report.html` | **PASS (SIL)** |
+| **FR-07** | `VSG-FR-01`, `VSG-FR-06`, `VSG-FR-07` | `BSD_VehicleSignals_SWC` (`RE_VehicleSignals_Run`) | `vsg_tc01`, `vsg_tc02`, `vsg_tc09` | SIL | `vsg_sil_report.html` | **PASS (SIL)** |
+| **FR-08** | `VSG-FR-02`, `VSG-FR-10`, `VSG-FR-11` | `BSD_VehicleSignals_SWC` (`RE_VehicleSignals_Run`) | `vsg_tc03`, `vsg_tc04` | SIL | `vsg_sil_report.html` | **PASS (SIL)** |
+| **FR-09** | `WRN-FR-02` | `BSD_Warning_SWC`, `Com` (`0x300`) | `wrn_tc01`, `wrn_tc03` | SIL | `wrn_sil_report.html` | **PASS (SIL)** |
+| **FR-10** | `WRN-FR-03..WRN-FR-06` | `BSD_Warning_SWC`, `Com` (`0x301`) | `wrn_tc02`, `wrn_tc04` | SIL | `wrn_sil_report.html` | **PASS (SIL)** |
+| **FR-11** | `ALG-FR-10`, `RIN-FR-12`, `VSG-FR-19`, `WRN-FR-08`, `DIA-FR-08` | `MyRTOS` / `main.c` | Code Review (20 ms task period) | Static Review | — | Not Run |
+| **FR-12** | `VSG-FR-03`, `VSG-FR-12`, `VSG-FR-13` | `BSD_VehicleSignals_SWC` | `vsg_tc05`, `vsg_tc06` | SIL | `vsg_sil_report.html` | **PASS (SIL)** |
+| **FR-13** | `VSG-FR-04`, `VSG-FR-08`, `VSG-FR-09` | `BSD_VehicleSignals_SWC` | `vsg_tc07`, `vsg_tc08` | SIL | `vsg_sil_report.html` | **PASS (SIL)** |
+| **FR-14** | `ALG-FR-08`, `ALG-FR-09` | `BSD_Algorithm_SWC` | `alg_tc06`, `alg_tc07` | SIL | `alg_sil_report.html` | **PASS (SIL)** |
+| **FR-15** | `DIA-FR-01..DIA-FR-07`, `ALG-FR-03`, `ALG-FR-12` | `BSD_Diagnostic_SWC`, `BSD_Algorithm_SWC` | `dia_tc01..dia_tc05`, `alg_tc08`, `alg_tc09` | SIL | `dia_sil_report.html`, `alg_sil_report.html` | **PASS (SIL)** |
 
 ---
 
-## 2. Coverage Summary
+## 2. SIL Verification Summary
+
+| SWC | Suite | Passed | Failed | Skipped | Report |
+| --- | --- | --- | --- | --- | --- |
+| `BSD_VehicleSignals_SWC` | `test_vsg_sil.py` | 17 | 0 | 0 | `05_Verification/reports/vsg_sil_report.html` |
+| `BSD_RadarInput_SWC` | `test_rin_sil.py` | 7 | 0 | 0 | `05_Verification/reports/rin_sil_report.html` |
+| `BSD_Algorithm_SWC` | `test_alg_sil.py` | 10 | 0 | 0 | `05_Verification/reports/alg_sil_report.html` |
+| `BSD_Warning_SWC` | `test_wrn_sil.py` | 4 | 0 | 0 | `05_Verification/reports/wrn_sil_report.html` |
+| `BSD_Diagnostic_SWC` | `test_dia_sil.py` | 9 | 0 | 0 | `05_Verification/reports/dia_sil_report.html` |
+| **Total** | **5 suites** | **47** | **0** | **0** | — |
+
+---
+
+## 3. Coverage & Defect Summary
 
 - **Total System Functional Requirements:** 15 (`FR-01` .. `FR-15`)
-- **Requirements Covered by Test Cases / Review:** 15 / 15 (100%)
-- **Executed:** 0 / 15 *(Update after running MIL & SIL suites)*
-- **Failed / Open Defects:** Tracked in `05_Verification/reports/`
+- **SIL Verified:** 14 / 15 (`FR-11` pending static code review of `MyRTOS` / `main.c`)
+- **Defects Logged & Closed:** 7 / 7 (`DEF-001` .. `DEF-007`) — see [Defect_Log.md](../05_Verification/reports/Defect_Log.md)
