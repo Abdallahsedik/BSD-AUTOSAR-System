@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'Algorithm'.
  *
- * Model version                  : 1.21
+ * Model version                  : 1.27
  * Simulink Coder version         : 24.1 (R2024a) 19-Nov-2023
- * C/C++ source code generated on : Mon Oct 12 14:48:46 2026
+ * C/C++ source code generated on : Fri Dec 25 22:10:06 2026
  *
  * Target selection: autosar.tlc
  * Embedded hardware selection: Intel->x86-64 (Windows64)

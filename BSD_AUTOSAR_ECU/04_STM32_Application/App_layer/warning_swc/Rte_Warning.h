@@ -7,7 +7,7 @@
    This file is generated for:
    Atomic software component:  "Warning"
    ARXML schema: "R22-11"
-   File generated on: "Sun Oct 11 22:51:52 2026"  */
+   File generated on: "Fri Dec 25 21:54:52 2026"  */
 
 #ifndef Rte_Warning_h
 #define Rte_Warning_h

@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'Algorithm'.
  *
- * Model version                  : 1.21
+ * Model version                  : 1.27
  * Simulink Coder version         : 24.1 (R2024a) 19-Nov-2023
- * C/C++ source code generated on : Mon Oct 12 14:48:46 2026
+ * C/C++ source code generated on : Fri Dec 25 22:10:06 2026
  *
  * Target selection: autosar.tlc
  * Embedded hardware selection: Intel->x86-64 (Windows64)
@@ -23,6 +23,15 @@
 
 #include "Algorithm_types.h"
 #include "Rte_Type.h"
+
+/* PublicStructure Variables for Internal Data, for system '<Root>' */
+typedef struct {
+  BSDState_T UnitDelay_DSTATE;         /* '<S2>/Unit Delay' */
+  BSDState_T UnitDelay_DSTATE_n;       /* '<S3>/Unit Delay' */
+} ARID_DEF_Algorithm_T;
+
+/* PublicStructure Variables for Internal Data */
+extern ARID_DEF_Algorithm_T Algorithm_ARID_DEF;/* '<S2>/Unit Delay' */
 
 /*-
  * The generated code includes comments that allow you to trace directly

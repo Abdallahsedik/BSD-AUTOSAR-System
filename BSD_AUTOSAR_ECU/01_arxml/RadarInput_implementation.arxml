@@ -3,7 +3,7 @@
 Auto generated XML Component Description for model RadarInput
 Model version                : 1.98
 Simulink Coder version       : Simulink Coder 24.1 (R2024a) 19-Nov-2023
-XML source code generated on : Fri Dec 25 20:35:08 2026
+XML source code generated on : Fri Dec 25 21:31:57 2026
 Model Checksum               : 871716114 4165519345 1002374948 1025060708
 -->
 <AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00051.xsd">

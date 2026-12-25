@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'Warning'.
  *
- * Model version                  : 1.11
+ * Model version                  : 1.14
  * Simulink Coder version         : 24.1 (R2024a) 19-Nov-2023
- * C/C++ source code generated on : Sun Oct 11 22:51:46 2026
+ * C/C++ source code generated on : Fri Dec 25 21:54:45 2026
  *
  * Target selection: autosar.tlc
  * Embedded hardware selection: Intel->x86-64 (Windows64)
@@ -38,11 +38,15 @@ void Warning_Step(void)
 
   /* Switch: '<S3>/Switch' incorporates:
    *  Constant: '<S3>/Constant'
+   *  Constant: '<S3>/Constant1'
    *  Constant: '<S3>/LED_OFF'
    *  Constant: '<S3>/LED_ON'
+   *  Logic: '<S3>/Logical Operator'
    *  RelationalOperator: '<S3>/Relational Operator'
+   *  RelationalOperator: '<S3>/Relational Operator1'
    */
-  if (rtb_BSD_State_Right == BSD_WARNING) {
+  if ((rtb_BSD_State_Right == BSD_WARNING) || (rtb_BSD_State_Right == BSD_ALERT))
+  {
     tmp = LED_ON;
   } else {
     tmp = LED_OFF;
@@ -55,11 +59,15 @@ void Warning_Step(void)
 
   /* Switch: '<S2>/Switch' incorporates:
    *  Constant: '<S2>/Constant'
+   *  Constant: '<S2>/Constant1'
    *  Constant: '<S2>/LED_OFF'
    *  Constant: '<S2>/LED_ON'
+   *  Logic: '<S2>/Logical Operator'
    *  RelationalOperator: '<S2>/Relational Operator'
+   *  RelationalOperator: '<S2>/Relational Operator1'
    */
-  if (rtb_BSD_State_Left == BSD_WARNING) {
+  if ((rtb_BSD_State_Left == BSD_WARNING) || (rtb_BSD_State_Left == BSD_ALERT))
+  {
     tmp = LED_ON;
   } else {
     tmp = LED_OFF;

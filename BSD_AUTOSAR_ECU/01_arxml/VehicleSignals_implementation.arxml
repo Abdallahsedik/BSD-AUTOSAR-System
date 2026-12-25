@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 Auto generated XML Component Description for model VehicleSignals
-Model version                : 1.67
+Model version                : 1.68
 Simulink Coder version       : Simulink Coder 24.1 (R2024a) 19-Nov-2023
-XML source code generated on : Fri Dec 25 20:35:31 2026
+XML source code generated on : Fri Dec 25 21:32:12 2026
 Model Checksum               : 3205029490 2502996963 2552506088 3448601009
 -->
 <AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00051.xsd">
@@ -44,7 +44,7 @@ Model Checksum               : 3205029490 2502996963 2552506088 3448601009
                             <RESOURCE-CONSUMPTION>
                                 <SHORT-NAME>RsrcCons_VehicleSignals</SHORT-NAME>
                             </RESOURCE-CONSUMPTION>
-                            <SW-VERSION>1.67.1</SW-VERSION>
+                            <SW-VERSION>1.68.1</SW-VERSION>
                             <USED-CODE-GENERATOR>Embedded Coder 24.1 (R2024a) 19-Nov-2023</USED-CODE-GENERATOR>
                             <VENDOR-ID>0</VENDOR-ID>
                             <BEHAVIOR-REF DEST="SWC-INTERNAL-BEHAVIOR">/Components/VehicleSignals/VehicleSignals_IB</BEHAVIOR-REF>

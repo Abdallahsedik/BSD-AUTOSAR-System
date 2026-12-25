@@ -3,7 +3,7 @@
 Auto generated XML Component Description for model bsd
 Model version                : 1.48
 Simulink Coder version       : Simulink Coder 24.1 (R2024a) 19-Nov-2023
-XML source code generated on : Fri Dec 25 20:36:09 2026
+XML source code generated on : Fri Dec 25 21:33:00 2026
 Model Checksum               : 3005811420 3690779368 1389768828 1532447716
 -->
 <AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00051.xsd">
@@ -18,7 +18,7 @@ Model Checksum               : 3005811420 3690779368 1389768828 1532447716
                             <SHORT-NAME>EOC</SHORT-NAME>
                             <BASE-COMPOSITION-REF DEST="COMPOSITION-SW-COMPONENT-TYPE">/Components/bsd</BASE-COMPOSITION-REF>
                             <ORDERED-ELEMENTS>
-                                <EOC-EXECUTABLE-ENTITY-REF UUID="06223468-b724-53dc-c29d-656c3f74136a">
+                                <EOC-EXECUTABLE-ENTITY-REF UUID="fc7a5781-9a1e-5301-cf11-4f17625ed562">
                                     <SHORT-NAME>Diagnostic_RE_Diagnostic_Run</SHORT-NAME>
                                     <COMPONENT-IREF>
                                         <TARGET-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/BSD/Diagnostic</TARGET-COMPONENT-REF>
@@ -28,7 +28,7 @@ Model Checksum               : 3005811420 3690779368 1389768828 1532447716
                                         <SUCCESSOR-REF DEST="EOC-EXECUTABLE-ENTITY-REF">/Timing/bsd_timing/EOC/VehicleSignals_RE_VehicleSignals_Run</SUCCESSOR-REF>
                                     </SUCCESSOR-REFS>
                                 </EOC-EXECUTABLE-ENTITY-REF>
-                                <EOC-EXECUTABLE-ENTITY-REF UUID="73849e1a-3c66-5824-5ae0-5e79664bfd5f">
+                                <EOC-EXECUTABLE-ENTITY-REF UUID="5d9e4035-0cae-58de-dcd3-5ee39252b2f8">
                                     <SHORT-NAME>VehicleSignals_RE_VehicleSignals_Run</SHORT-NAME>
                                     <COMPONENT-IREF>
                                         <TARGET-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/BSD/VehicleSignals</TARGET-COMPONENT-REF>
@@ -38,7 +38,7 @@ Model Checksum               : 3005811420 3690779368 1389768828 1532447716
                                         <SUCCESSOR-REF DEST="EOC-EXECUTABLE-ENTITY-REF">/Timing/bsd_timing/EOC/Warning_RE_Warning_Run</SUCCESSOR-REF>
                                     </SUCCESSOR-REFS>
                                 </EOC-EXECUTABLE-ENTITY-REF>
-                                <EOC-EXECUTABLE-ENTITY-REF UUID="8bada5ee-49ea-5ca7-5301-38104978f713">
+                                <EOC-EXECUTABLE-ENTITY-REF UUID="9c233c6a-d515-50f1-8dac-ca24b9480ce9">
                                     <SHORT-NAME>Warning_RE_Warning_Run</SHORT-NAME>
                                     <COMPONENT-IREF>
                                         <TARGET-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/BSD/Warning</TARGET-COMPONENT-REF>
@@ -48,7 +48,7 @@ Model Checksum               : 3005811420 3690779368 1389768828 1532447716
                                         <SUCCESSOR-REF DEST="EOC-EXECUTABLE-ENTITY-REF">/Timing/bsd_timing/EOC/Algorithm_RE_Algorithm_Run</SUCCESSOR-REF>
                                     </SUCCESSOR-REFS>
                                 </EOC-EXECUTABLE-ENTITY-REF>
-                                <EOC-EXECUTABLE-ENTITY-REF UUID="d93ae8f0-f105-5f66-d04c-30269ae04fad">
+                                <EOC-EXECUTABLE-ENTITY-REF UUID="de57d844-e49f-58c1-35bf-574da7306217">
                                     <SHORT-NAME>Algorithm_RE_Algorithm_Run</SHORT-NAME>
                                     <COMPONENT-IREF>
                                         <TARGET-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/BSD/Algorithm</TARGET-COMPONENT-REF>
@@ -58,7 +58,7 @@ Model Checksum               : 3005811420 3690779368 1389768828 1532447716
                                         <SUCCESSOR-REF DEST="EOC-EXECUTABLE-ENTITY-REF">/Timing/bsd_timing/EOC/RadarInput_RE_RadarInput_Run</SUCCESSOR-REF>
                                     </SUCCESSOR-REFS>
                                 </EOC-EXECUTABLE-ENTITY-REF>
-                                <EOC-EXECUTABLE-ENTITY-REF UUID="47494373-45ad-57db-fc33-3dd01358b79b">
+                                <EOC-EXECUTABLE-ENTITY-REF UUID="d62c96ec-3c8f-5adf-3370-19f9a9558ebb">
                                     <SHORT-NAME>RadarInput_RE_RadarInput_Run</SHORT-NAME>
                                     <COMPONENT-IREF>
                                         <TARGET-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/BSD/RadarInput</TARGET-COMPONENT-REF>

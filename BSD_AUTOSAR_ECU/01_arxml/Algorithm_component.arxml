@@ -3,8 +3,8 @@
 Auto generated XML Component Description for model Algorithm
 Model version                : 1.26
 Simulink Coder version       : Simulink Coder 24.1 (R2024a) 19-Nov-2023
-XML source code generated on : Fri Dec 25 20:34:36 2026
-Model Checksum               : 2534248995 3371716023 3691385358 2628426554
+XML source code generated on : Fri Dec 25 21:31:10 2026
+Model Checksum               : 3321376579 2372641691 4087452522 4076710702
 -->
 <AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00051.xsd">
     <AR-PACKAGES>

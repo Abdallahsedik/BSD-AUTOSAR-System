@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-Auto generated XML Component Description
+Auto generated XML Component Description for model Algorithm
+Model version                : 1.27
 Simulink Coder version       : Simulink Coder 24.1 (R2024a) 19-Nov-2023
-XML source code generated on : Fri Dec 25 20:36:02 2026
+XML source code generated on : Fri Dec 25 22:10:18 2026
+Model Checksum               : 1791548819 2768500410 3410687446 3233185901
 -->
 <AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00051.xsd">
     <AR-PACKAGES>
@@ -145,7 +147,7 @@ XML source code generated on : Fri Dec 25 20:36:02 2026
                                     </SW-DATA-DEF-PROPS-CONDITIONAL>
                                 </SW-DATA-DEF-PROPS-VARIANTS>
                             </SW-DATA-DEF-PROPS>
-                            <TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/DataTypes/ApplDataTypes/Distance</TYPE-TREF>
+                            <TYPE-TREF DEST="IMPLEMENTATION-DATA-TYPE">/DataTypes/Distance_m_T</TYPE-TREF>
                         </VARIABLE-DATA-PROTOTYPE>
                     </DATA-ELEMENTS>
                 </SENDER-RECEIVER-INTERFACE>
@@ -242,7 +244,7 @@ XML source code generated on : Fri Dec 25 20:36:02 2026
                                     </SW-DATA-DEF-PROPS-CONDITIONAL>
                                 </SW-DATA-DEF-PROPS-VARIANTS>
                             </SW-DATA-DEF-PROPS>
-                            <TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/DataTypes/ApplDataTypes/Vehicle_Speed</TYPE-TREF>
+                            <TYPE-TREF DEST="IMPLEMENTATION-DATA-TYPE">/DataTypes/Vehicle_Speed_T</TYPE-TREF>
                         </VARIABLE-DATA-PROTOTYPE>
                         <VARIABLE-DATA-PROTOTYPE UUID="bb9ff887-acc0-53b2-40ee-63de1ec8f267">
                             <SHORT-NAME>Speed_Status</SHORT-NAME>

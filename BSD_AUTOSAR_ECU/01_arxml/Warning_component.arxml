@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 Auto generated XML Component Description for model Warning
-Model version                : 1.12
+Model version                : 1.13
 Simulink Coder version       : Simulink Coder 24.1 (R2024a) 19-Nov-2023
-XML source code generated on : Fri Dec 25 20:35:40 2026
+XML source code generated on : Fri Dec 25 21:32:25 2026
 Model Checksum               : 412412932 3639730462 842787647 1631598938
 -->
 <AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00051.xsd">
@@ -124,7 +124,7 @@ Model Checksum               : 412412932 3639730462 842787647 1631598938
                                     <MINIMUM-START-INTERVAL>0</MINIMUM-START-INTERVAL>
                                     <CAN-BE-INVOKED-CONCURRENTLY>false</CAN-BE-INVOKED-CONCURRENTLY>
                                     <DATA-READ-ACCESSS>
-                                        <VARIABLE-ACCESS UUID="67802819-879e-5bf5-211f-f1a0e60e3d9b">
+                                        <VARIABLE-ACCESS UUID="ae6465e6-76df-5f43-12a2-b69161891306">
                                             <SHORT-NAME>IN_RPort_AlgorithmState_BSD_State_Right</SHORT-NAME>
                                             <ACCESSED-VARIABLE>
                                                 <AUTOSAR-VARIABLE-IREF>
@@ -133,7 +133,7 @@ Model Checksum               : 412412932 3639730462 842787647 1631598938
                                                 </AUTOSAR-VARIABLE-IREF>
                                             </ACCESSED-VARIABLE>
                                         </VARIABLE-ACCESS>
-                                        <VARIABLE-ACCESS UUID="0b3ed5e9-a9f9-5cb7-bfdc-a4aa702dd997">
+                                        <VARIABLE-ACCESS UUID="345006f2-6a2a-5114-ef8c-f0445d10ace4">
                                             <SHORT-NAME>IN_RPort_AlgorithmState_BSD_State_Left</SHORT-NAME>
                                             <ACCESSED-VARIABLE>
                                                 <AUTOSAR-VARIABLE-IREF>
@@ -144,7 +144,7 @@ Model Checksum               : 412412932 3639730462 842787647 1631598938
                                         </VARIABLE-ACCESS>
                                     </DATA-READ-ACCESSS>
                                     <DATA-WRITE-ACCESSS>
-                                        <VARIABLE-ACCESS UUID="603b9938-b629-51f6-79e3-3436ee9b3596">
+                                        <VARIABLE-ACCESS UUID="000123c1-4014-5666-d485-ec1d07312be7">
                                             <SHORT-NAME>OUT_PPort_WarningOutput_LED_Right</SHORT-NAME>
                                             <ACCESSED-VARIABLE>
                                                 <AUTOSAR-VARIABLE-IREF>
@@ -153,7 +153,7 @@ Model Checksum               : 412412932 3639730462 842787647 1631598938
                                                 </AUTOSAR-VARIABLE-IREF>
                                             </ACCESSED-VARIABLE>
                                         </VARIABLE-ACCESS>
-                                        <VARIABLE-ACCESS UUID="92163dfb-fcde-5caf-2e54-7738c6587a85">
+                                        <VARIABLE-ACCESS UUID="c46d92c9-2246-5220-4d9a-f250a692436c">
                                             <SHORT-NAME>OUT_PPort_WarningOutput_LED_Left</SHORT-NAME>
                                             <ACCESSED-VARIABLE>
                                                 <AUTOSAR-VARIABLE-IREF>
@@ -162,7 +162,7 @@ Model Checksum               : 412412932 3639730462 842787647 1631598938
                                                 </AUTOSAR-VARIABLE-IREF>
                                             </ACCESSED-VARIABLE>
                                         </VARIABLE-ACCESS>
-                                        <VARIABLE-ACCESS UUID="ffa86710-b5ba-5dcb-4e2e-03e06b0d4f87">
+                                        <VARIABLE-ACCESS UUID="1ed8d9fa-cae7-5d19-318a-e1532fb1e451">
                                             <SHORT-NAME>OUT_PPort_WarningOutput_Warning_State_Left</SHORT-NAME>
                                             <ACCESSED-VARIABLE>
                                                 <AUTOSAR-VARIABLE-IREF>
@@ -171,7 +171,7 @@ Model Checksum               : 412412932 3639730462 842787647 1631598938
                                                 </AUTOSAR-VARIABLE-IREF>
                                             </ACCESSED-VARIABLE>
                                         </VARIABLE-ACCESS>
-                                        <VARIABLE-ACCESS UUID="86af67c8-a6c9-5f6c-cf19-d72a5a77aa61">
+                                        <VARIABLE-ACCESS UUID="cb4efc95-d5eb-5eca-9941-c79552bd7699">
                                             <SHORT-NAME>OUT_PPort_WarningOutput_Warning_State_Right</SHORT-NAME>
                                             <ACCESSED-VARIABLE>
                                                 <AUTOSAR-VARIABLE-IREF>

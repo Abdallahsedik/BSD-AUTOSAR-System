@@ -2,7 +2,7 @@ classdef BSDState_T < Simulink.IntEnumType
     enumeration
         BSD_CLEAR   (0) 
         BSD_WARNING (1) 
-        BSD_ALERT   (1) 
+        BSD_ALERT   (2) 
     end
     methods (Static = true)
         function retVal = getDefaultVal()

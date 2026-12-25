@@ -3,7 +3,7 @@
 Auto generated XML Component Description for model RadarInput
 Model version                : 1.98
 Simulink Coder version       : Simulink Coder 24.1 (R2024a) 19-Nov-2023
-XML source code generated on : Fri Dec 25 20:35:08 2026
+XML source code generated on : Fri Dec 25 21:31:57 2026
 Model Checksum               : 871716114 4165519345 1002374948 1025060708
 -->
 <AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00051.xsd">
@@ -150,7 +150,7 @@ Model Checksum               : 871716114 4165519345 1002374948 1025060708
                                 <DATA-TYPE-MAPPING-REF DEST="DATA-TYPE-MAPPING-SET">/DataTypes/DataTypeMappings/bsdDataTypeMappingsSet</DATA-TYPE-MAPPING-REF>
                             </DATA-TYPE-MAPPING-REFS>
                             <STATIC-MEMORYS>
-                                <VARIABLE-DATA-PROTOTYPE UUID="b798c6fc-913b-546a-a521-8b47771fd5f4">
+                                <VARIABLE-DATA-PROTOTYPE UUID="53b9bd31-6be1-58b4-ff21-bb3c1759eead">
                                     <SHORT-NAME>RadarInput_Counter_Prev_DSTATE</SHORT-NAME>
                                     <CATEGORY>VALUE</CATEGORY>
                                     <SW-DATA-DEF-PROPS>
@@ -163,7 +163,7 @@ Model Checksum               : 871716114 4165519345 1002374948 1025060708
                                     </SW-DATA-DEF-PROPS>
                                     <TYPE-TREF DEST="IMPLEMENTATION-DATA-TYPE">/DataTypes/uint8</TYPE-TREF>
                                 </VARIABLE-DATA-PROTOTYPE>
-                                <VARIABLE-DATA-PROTOTYPE UUID="1a4bcfe8-bb17-5b45-88a9-7c0948526490">
+                                <VARIABLE-DATA-PROTOTYPE UUID="9e27a1cc-ba1c-5c1e-df72-9c2adc8c41f1">
                                     <SHORT-NAME>RadarInpu_Counter_Prev_DSTATE_e</SHORT-NAME>
                                     <CATEGORY>VALUE</CATEGORY>
                                     <SW-DATA-DEF-PROPS>
