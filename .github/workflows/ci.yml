@@ -1,0 +1,106 @@
+name: BSD AUTOSAR SIL CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+defaults:
+  run:
+    working-directory: BSD_AUTOSAR_ECU
+
+jobs:
+  sil-verification:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build & static analysis tools
+        run: sudo apt-get update && sudo apt-get install -y gcc cppcheck
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install pytest & HTML reporting
+        run: pip install pytest pytest-html
+
+      - name: Create reports directory
+        run: mkdir -p 05_Verification/reports
+
+      - name: Compile all 5 SWC SIL runners
+        run: |
+          gcc -Wall -std=c99 \
+            -I 04_STM32_Application/App_layer/VehicleSignal_swc \
+            -I 04_STM32_Application/App_layer \
+            -I 02_Matlab/bsd/stub \
+            04_STM32_Application/App_layer/VehicleSignal_swc/VehicleSignals.c \
+            05_Verification/sil/rte_stub_vsg.c \
+            05_Verification/sil/sil_runner_vsg.c \
+            -o 05_Verification/sil/sil_runner_vsg.exe
+
+          gcc -Wall -std=c99 \
+            -I 04_STM32_Application/App_layer/RadarInput_swc \
+            -I 04_STM32_Application/App_layer \
+            -I 02_Matlab/bsd/stub \
+            04_STM32_Application/App_layer/RadarInput_swc/RadarInput.c \
+            05_Verification/sil/rte_stub_rin.c \
+            05_Verification/sil/sil_runner_rin.c \
+            -o 05_Verification/sil/sil_runner_rin.exe
+
+          gcc -Wall -std=c99 \
+            -I 04_STM32_Application/App_layer/Algorithm_swc \
+            -I 04_STM32_Application/App_layer \
+            -I 02_Matlab/bsd/stub \
+            04_STM32_Application/App_layer/Algorithm_swc/Algorithm.c \
+            05_Verification/sil/rte_stub_alg.c \
+            05_Verification/sil/sil_runner_alg.c \
+            -o 05_Verification/sil/sil_runner_alg.exe
+
+          gcc -Wall -std=c99 \
+            -I 04_STM32_Application/App_layer/warning_swc \
+            -I 04_STM32_Application/App_layer \
+            -I 02_Matlab/bsd/stub \
+            04_STM32_Application/App_layer/warning_swc/Warning.c \
+            05_Verification/sil/rte_stub_wrn.c \
+            05_Verification/sil/sil_runner_wrn.c \
+            -o 05_Verification/sil/sil_runner_wrn.exe
+
+          gcc -Wall -std=c99 \
+            -I 04_STM32_Application/App_layer/Diagnostic_swc \
+            -I 04_STM32_Application/App_layer \
+            -I 02_Matlab/bsd/stub \
+            04_STM32_Application/App_layer/Diagnostic_swc/Diagnostic.c \
+            05_Verification/sil/rte_stub_dia.c \
+            05_Verification/sil/sil_runner_dia.c \
+            -o 05_Verification/sil/sil_runner_dia.exe
+
+      - name: Run all 47 SIL tests (pytest)
+        run: |
+          pytest 05_Verification/sil/ -v \
+            --html=05_Verification/reports/ci_sil_report.html \
+            --self-contained-html
+
+      - name: Run static analysis (cppcheck)
+        run: |
+          cppcheck --std=c99 --enable=warning,style,performance \
+            -I 04_STM32_Application/App_layer \
+            -I 02_Matlab/bsd/stub \
+            04_STM32_Application/App_layer/VehicleSignal_swc/VehicleSignals.c \
+            04_STM32_Application/App_layer/RadarInput_swc/RadarInput.c \
+            04_STM32_Application/App_layer/Algorithm_swc/Algorithm.c \
+            04_STM32_Application/App_layer/warning_swc/Warning.c \
+            04_STM32_Application/App_layer/Diagnostic_swc/Diagnostic.c \
+            2> 05_Verification/reports/cppcheck_report.txt || true
+          cat 05_Verification/reports/cppcheck_report.txt
+
+      - name: Upload verification reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bsd-sil-reports
+          path: BSD_AUTOSAR_ECU/05_Verification/reports/
