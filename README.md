@@ -1,92 +1,81 @@
-
 # Blind Spot Detection (BSD) ECU — AUTOSAR Classic Portfolio
 
-> **Automotive-grade Blind Spot Detection system built from scratch using AUTOSAR Classic architecture, Model-Based Development with MATLAB/Simulink, and a hand-written AUTOSAR RTE/BSW stack deployed on STM32.**
+> **Automotive-grade Blind Spot Detection system built using AUTOSAR Classic architecture, Model-Based Development with MATLAB/Simulink (`autosar.tlc`), a hand-written AUTOSAR RTE/BSW stack, and PC-based MIL/SIL verification.**
 
-------------------------------------------------------------------------------------------------------
+---
+
 ## 📋 Table of Contents
 
 1. [Introduction and Goals](#1-introduction-and-goals)
 2. [Constraints](#2-constraints)
 3. [System Scope and Context](#3-system-scope-and-context)
 4. [Solution Strategy](#4-solution-strategy)
-5. [Development Approach](#5-development-approach)
+5. [Verification and Validation Approach](#5-verification-and-validation-approach)
 6. [Glossary](#6-glossary)
 7. [Project Structure](#7-project-structure)
 8. [Development Status](#8-development-status)
 
-------------------------------------------------------------------------------------------------------
+---
+
 ## 1. Introduction and Goals
 
 ### 1.1 Purpose
 
-This project implements a **Blind Spot Detection (BSD) ECU** using the **AUTOSAR Classic** software architecture. The system monitors vehicle blind spots using simulated radar sensor data received over CAN bus and issues warnings to the driver when objects are detected.
+This project implements a **Blind Spot Detection (BSD) ECU** following the **AUTOSAR Classic** software architecture. The system monitors vehicle blind spots using dual radar signals received over CAN, correlates them with vehicle dynamics (speed and turn signals), and outputs driver warnings (`BSD_CLEAR`, `BSD_WARNING`, `BSD_ALERT`) and LED control signals.
 
-The project demonstrates a complete, industry-grade embedded software development workflow:
+The project demonstrates an end-to-end embedded software workflow:
 
-- **Model-Based Development** using MATLAB/Simulink and AUTOSAR Blockset
-- **Hand-written AUTOSAR RTE** (`Rte.c` / `Rte.h`) mapping Simulink interfaces to the BSW
-- **Custom Communication Stack** (CanIf, PduR, Com) implemented from scratch in C
-- **MISRA-C compliant** C code generation via Embedded Coder
-- **Hardware-in-the-Loop (HIL)** validation via dual-STM32 CAN network in Proteus
+- **Requirements Engineering (ASPICE-style):** System and per-SWC SRS documents with requirement IDs and traceability ([`01_Docs/`](./01_Docs/))
+- **Model-Based Development:** MATLAB/Simulink SWC models with AUTOSAR Blockset and `bsd.sldd` Data Dictionary
+- **AUTOSAR Code Generation:** C code generated via Embedded Coder (`autosar.tlc`)
+- **Hand-written RTE & COM Stack:** `Rte.c`/`Rte.h`, `Com`, `PduR`, `CanIf`, `Can` (bxCAN), and custom OSEK-style RTOS (`MyRTOS`)
+- **PC-Based V&V:** Automated MIL (MATLAB), SIL back-to-back (`gcc` + `pytest`), host Unit/Integration tests, and static analysis (`cppcheck`)
 
-------------------------------------------------------------------------------------------------------
 ### 1.2 Functional Requirements
 
-| ID | Requirement | Priority |
-|-------|----------------------------------------------------------------------------|-------|
-| FR-01 | System shall detect objects within 3.0m in the blind spot zone             | High  |
-| FR-02 | System shall enter WARNING state when object detected at distance < 3.0m   | High  |
-| FR-03 | System shall enter ALERT state when object detected AND turn signal active | Critical |
-| FR-04 | System shall return to CLEAR state when distance exceeds 3.0m              | High  |
-| FR-05 | System shall output LED warning signal (0=OFF, 1=ON)                       | High  |
-| FR-06 | System shall receive radar distance via CAN ID 0x200 (Left) and 0x201 (Right) | High |
-| FR-07 | System shall receive vehicle speed via CAN ID 0x100                        | High  |
-| FR-08 | System shall receive turn signal status via CAN ID 0x3A0                   | High  |
-| FR-09 | System shall transmit warning status via CAN ID 0x300 every 20ms           | High  |
-| FR-10 | System shall transmit LED control via CAN ID 0x301 every 20ms              | Medium |
-| FR-11 | BSD algorithm shall execute every 20ms                                     | High  |
-| FR-12 | System shall ignore radar input when vehicle speed exceeds 100 km/h (Highway Suppression) | Medium |
-| FR-13 | System shall force CLEAR state if radar/speed signals report a failure (Fail-safe) | High |
+All system-level and component-level functional requirements (`FR-01` through `FR-15`) are maintained in a single source of truth:
 
-------------------------------------------------------------------------------------------------------
+- **System SRS:** [`01_Docs/README_00_System.md`](./01_Docs/README_00_System.md)
+- **SWC Specs:** [`README_01_VSG.md`](./01_Docs/README_01_VSG.md) · [`README_02_RIN.md`](./01_Docs/README_02_RIN.md) · [`README_03_ALG.md`](./01_Docs/README_03_ALG.md) · [`README_04_WRN.md`](./01_Docs/README_04_WRN.md) · [`README_05_DIA.md`](./01_Docs/README_05_DIA.md)
+
 ### 1.3 Quality Goals
 
 | Priority | Quality Goal | Motivation |
-|---|---|---|
-| 1 | **Safety** | Correct and timely warning prevents accidents |
-| 2 | **Timing Determinism** | 20ms cycle must never be violated |
-| 3 | **MISRA Compliance** | Mandatory for automotive production code |
-| 4 | **Traceability** | Requirements traceable to Simulink blocks and SRS docs |
-| 5 | **Portability** | Hardware-independent SWC code via RTE |
+| --- | --- | --- |
+| 1 | **Safety & Fail-Safe Behavior** | Invalid radar/speed signals or highway speeds force `BSD_CLEAR` |
+| 2 | **Timing Determinism** | Fixed 20 ms cyclic execution across all BSD SWCs |
+| 3 | **MISRA-C:2012 Compliance** | Static allocation, no boolean status types, bounded counters |
+| 4 | **Traceability** | Every `FR` traced to SWC requirements, test cases, and test reports |
+| 5 | **Portability** | Hardware-independent SWCs decoupled via AUTOSAR RTE |
 
-------------------------------------------------------------------------------------------------------
+---
+
 ## 2. Constraints
 
 ### 2.1 Technical Constraints
 
-| Constraint             | Description                                         |
-|------------------------|-----------------------------------------------------|
-| **AUTOSAR Classic**    | System must follow AUTOSAR Classic 4.x architecture |
-| **MISRA-C:2012**       | All generated and hand-written code must comply     |
-| **CAN bus**            | Inter-ECU communication only via CAN (500 kbps)     |
-| **Fixed-step solver**  | Simulink model uses discrete fixed-step 20ms        |
-| **No dynamic memory**  | No `malloc`/`free` — static allocation only         |
+| Constraint | Description |
+| --- | --- |
+| **AUTOSAR Classic** | Layered architecture (Application SWCs → RTE → Services → ECUAL → MCAL) |
+| **MISRA-C:2012** | All generated and hand-written C code targets MISRA-C:2012 guidelines |
+| **CAN Bus** | Inter-ECU communication over 11-bit Standard CAN at 500 kbps |
+| **Fixed-Step Solver** | Simulink models configured for discrete fixed-step 20 ms |
+| **No Dynamic Memory** | Static allocation only (`malloc`/`free` prohibited) |
 
-------------------------------------------------------------------------------------------------------
-### 2.2 Organizational Constraints
+### 2.2 Organizational & Environment Constraints
 
-| Constraint                | Description                                  |
-|---------------------------|----------------------------------------------|
-| **Tools**                 | MATLAB R2024a, STM32CubeIDE, Proteus         |
-| **Target Hardware**       | STM32F103C6 (ARM Cortex-M3)                  |
-| **Hand-written Stack**    | BSW/RTE hand-written without EB Tresos       |
-| **Diagnostics deferred**  | CanTp/Dcm integration planned for next phase |
+| Constraint | Description |
+| --- | --- |
+| **Tools** | MATLAB R2024a, Simulink/Embedded Coder, `gcc`, Python (`pytest`), Unity, `cppcheck`, STM32CubeIDE |
+| **Target MCU** | STM32F103C6 (ARM Cortex-M3) |
+| **Hand-Written BSW/RTE** | Configured and implemented manually without EB Tresos |
+| **No Physical Hardware** | Radar/ABS/EPS/TCU sensors and target HIL rig are unavailable; verification is performed via PC-based MIL/SIL/Unit testing |
 
-------------------------------------------------------------------------------------------------------
+---
+
 ## 3. System Scope and Context
 
-### 3.1 Business Context
+### 3.1 System Context & SWC Data Flow
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -94,7 +83,7 @@ The project demonstrates a complete, industry-grade embedded software developmen
 │                                                                             │
 │  ┌─────────────┐             ┌─────────────────────────────────────────┐   │
 │  │ Radar Left  │──0x200─────▶│               BSD_ECU                   │   │
-│  │    ECU      │             │                                          │   │
+│  │    ECU      │             │                                         │   │
 │  └─────────────┘             │  ┌─────────────────────────────────┐    │   │
 │                              │  │  1. BSD_RadarInput_SWC          │    │   │
 │  ┌─────────────┐             │  │     validates + scales radar    │    │   │
@@ -102,7 +91,7 @@ The project demonstrates a complete, industry-grade embedded software developmen
 │  │    ECU      │             │                   │                     │   │
 │  └─────────────┘             │  ┌────────────────▼────────────────┐    │   │
 │                              │  │  2. BSD_VehicleSignals_SWC      │    │   │
-│  ┌─────────────┐             │  │     scales speed/gear/turn      │    │   │
+│  ┌─────────────┐             │  │     scales speed/gear/turn/steer│    │   │
 │  │  ABS ECU    │──0x100─────▶│  └────────────────┬────────────────┘    │   │
 │  └─────────────┘             │                   │                     │   │
 │                              │  ┌────────────────▼────────────────┐    │   │
@@ -112,15 +101,15 @@ The project demonstrates a complete, industry-grade embedded software developmen
 │                              │                   │                     │   │
 │  ┌─────────────┐             │  ┌────────────────▼────────────────┐    │   │
 │  │  EPS ECU    │──0x2E0─────▶│  │  4. BSD_Warning_SWC             │    │   │
-│  └─────────────┘             │  │     LED / Buzzer / HMI control  │    │   │
-│                              │  └────────────────┬────────────────┘    │   │
-│  ┌─────────────┐             │                   │                     │   │
-│  │  TCU ECU    │──0x1A0─────▶│  ┌────────────────▼────────────────┐    │   │
-│  └─────────────┘             │  │  5. BSD_Diagnostic_SWC          │    │   │
-│                              │  │     DTC reporting + faults      │    │   │
+│  │  TCU ECU    │──0x1A0─────▶│  │     LED / HMI control           │    │   │
+│  └─────────────┘             │  └────────────────┬────────────────┘    │   │
+│                              │                   │                     │   │
+│                              │  ┌────────────────▼────────────────┐    │   │
+│                              │  │  5. BSD_Diagnostic_SWC          │    │   │
+│                              │  │     DTC event debouncing        │    │   │
 │                              │  └─────────────────────────────────┘    │   │
-│                              │                                          │   │
-│                              └────────────────┬─────────────────────────┘   │
+│                              │                                         │   │
+│                              └────────────────┬────────────────────────┘   │
 │                                               │                             │
 │                                    ┌──────────┴──────────┐                 │
 │                                    │  0x300 ──▶ HMI      │                 │
@@ -133,88 +122,89 @@ The project demonstrates a complete, industry-grade embedded software developmen
 
 #### Receive Messages
 
-| CAN ID  | Source           | Signals                               | DLC | Cycle |
-|---------|------------------|---------------------------------------|-----|-------|
-| `0x200` | Radar Left ECU   | Distance_L, Status_L                  | 8   | 20ms  |
-| `0x201` | Radar Right ECU  | Distance_R, Status_R                  | 8   | 20ms  |
-| `0x100` | ABS ECU          | Vehicle_Speed                         | 2   | 20ms  |
-| `0x3A0` | BCM              | Turn_Signal                           | 1   | Event |
-| `0x2E0` | EPS ECU          | Steering_Angle                        | 2   | 20ms  |
-| `0x1A0` | TCU              | Gear_Position                         | 1   | 20ms  |
+| CAN ID | Source | Signals | DLC | Cycle |
+| --- | --- | --- | --- | --- |
+| `0x200` | Radar Left ECU | `Distance_Raw_L`, `Status_Raw_L` | 8 | Event / 20 ms |
+| `0x201` | Radar Right ECU | `Distance_Raw_R`, `Status_Raw_R` | 8 | Event / 20 ms |
+| `0x100` | ABS ECU | `Vehicle_Speed_Raw` | 2 | 20 ms |
+| `0x3A0` | BCM | `Raw_turn_sig` | 1 | Event |
+| `0x2E0` | EPS ECU | `Raw_steering` | 2 | 20 ms |
+| `0x1A0` | TCU | `Gear_Raw` | 1 | 20 ms |
 
 #### Transmit Messages
 
-| CAN ID  | Destination        | Signals                     | DLC | Cycle |
-|---------|--------------------|-----------------------------|-----|-------|
-| `0x300` | Instrument Cluster | Warning_State_L, Warning_State_R | 2   | 20ms  |
-| `0x301` | BCM                | LED_Left, LED_Right         | 1   | 20ms  |
+| CAN ID | Destination | Signals | DLC | Cycle |
+| --- | --- | --- | --- | --- |
+| `0x300` | Instrument Cluster (HMI) | `Warning_State_Left`, `Warning_State_Right` | 2 | 20 ms |
+| `0x301` | BCM | `LED_Left`, `LED_Right` | 1 | 20 ms |
 
-------------------------------------------------------------------------------------------------------
+---
+
 ## 4. Solution Strategy
 
-### 4.1 Technology Decisions
+| Decision | Choice | Reason |
+| --- | --- | --- |
+| **SW Architecture** | AUTOSAR Classic | Industry standard for automotive ECUs |
+| **SWC Development** | Simulink + `autosar.tlc` | Model-Based Design & automated C code generation |
+| **BSW Implementation** | Hand-written C | Deep control over `Com`, `PduR`, `CanIf`, and `Can` |
+| **RTE Integration** | Hand-written `Rte.c` | Maps SWC ports to COM buffers and host test stubs |
+| **Scheduling** | Custom OSEK RTOS (`MyRTOS`) | Deterministic 20 ms periodic scheduling with Priority Ceiling |
 
-| Decision          | Choice             | Reason                                            |
-|-------------------|--------------------|---------------------------------------------------|
-| SW Architecture   | AUTOSAR Classic    | Industry standard for automotive ECUs             |
-| SWC Development   | Simulink + AUTOSAR Blockset | Model-Based Design, auto code generation |
-| BSW Implementation| Hand-written C     | Deep understanding of AUTOSAR COM stack (CanIf, PduR, Com) |
-| RTE Integration   | Hand-written `Rte.c` | Custom mapping of Simulink `Rte_Read/Write` to COM buffers |
-| Code Standard     | MISRA-C:2012       | Automotive safety requirement                     |
-| Communication     | CAN 500 kbps       | Standard automotive bus                           |
-| Scheduling        | Custom OSEK RTOS   | Deterministic task scheduling with priority ceiling |
+---
 
-------------------------------------------------------------------------------------------------------
-## 5. Development Approach
+## 5. Verification and Validation Approach
 
-The project utilizes a bottom-up implementation strategy to ensure each layer is verified before integrating the next:
+Because physical radar sensors and target HIL hardware are not available, verification is executed through a structured **PC-based V&V pipeline**:
 
 ```text
-Bottom-Up Layer Build:
-MCAL (Can, Port, Dio) → CanIf → PduR → Com → Custom OSEK RTOS → Hand-written RTE → Simulink SWCs
+SRS (01_Docs/) ──▶ MIL (MATLAB sim()) ──▶ SIL Back-to-Back (gcc + pytest) ──▶ Host Unit/Integration (Unity + Stubs) ──▶ cppcheck
 ```
 
-**Validation Method:**
-Hardware-in-the-Loop (HIL) testing was conducted using a dual-STM32 setup in Proteus. A "Sender STM32" acts as the vehicle network simulator (transmitting ABS, Radar, BCM data), while the "BSD ECU STM32" runs the AUTOSAR application stack.
+- **MIL (Model-in-the-Loop):** Automated MATLAB scripts drive Simulink models with requirement-based test vectors and export `mil_results.csv`.
+- **SIL (Software-in-the-Loop):** Generated C code is compiled on host (`gcc`) with RTE stubs, executed with identical test vectors to produce `sil_results.csv`, and verified against MIL outputs using `pytest` (HTML reports).
+- **Unit & Integration Testing:** Host-based C tests verify SWC boundaries and BSW signal packing/routing (`Com`, `PduR`, `CanIf`) with MCAL stubs.
+- **Static Analysis:** `cppcheck` checks MISRA-C / CWE compliance.
+- **HIL / Physical Bench Testing:** Out of scope (no target ECU/CANoe hardware).
 
-------------------------------------------------------------------------------------------------------
+---
+
 ## 6. Glossary
 
-| Term        | Definition                                      |
-|-------------|-------------------------------------------------|
-| **AUTOSAR** | AUTomotive Open System ARchitecture             |
-| **BSD**     | Blind Spot Detection                            |
-| **BSW**     | Basic Software — AUTOSAR middleware             |
-| **CanIf**   | CAN Interface module                            |
-| **Com**     | Communication module — signal layer             |
-| **Dcm**     | Diagnostic Communication Manager                |
-| **Dem**     | Diagnostic Event Manager — DTC storage          |
-| **DTC**     | Diagnostic Trouble Code                         |
-| **HIL**     | Hardware-in-the-Loop                            |
-| **IPDU**    | Interaction Layer Protocol Data Unit            |
-| **MCAL**    | Microcontroller Abstraction Layer               |
-| **MISRA**   | Motor Industry Software Reliability Association |
-| **MBD**     | Model-Based Development                         |
-| **OS**      | Operating System                                |
-| **PDU**     | Protocol Data Unit                              |
-| **PduR**    | PDU Router module                               |
-| **RTE**     | Runtime Environment — SWC to BSW interface      |
-| **SWC**     | Software Component                              |
+| Term | Definition |
+| --- | --- |
+| **AUTOSAR** | AUTomotive Open System ARchitecture |
+| **BSD** | Blind Spot Detection |
+| **BSW** | Basic Software — AUTOSAR middleware |
+| **CanIf** | CAN Interface module |
+| **Com** | Communication module — signal packing/unpacking |
+| **DTC** | Diagnostic Trouble Code |
+| **MBD** | Model-Based Development |
+| **MCAL** | Microcontroller Abstraction Layer |
+| **MIL / SIL** | Model-in-the-Loop / Software-in-the-Loop |
+| **MISRA** | Motor Industry Software Reliability Association |
+| **PDU / PduR** | Protocol Data Unit / PDU Router module |
+| **RTE** | Runtime Environment — SWC to BSW interface |
+| **SWC** | Software Component |
 
-------------------------------------------------------------------------------------------------------
+---
+
 ## 7. Project Structure
 
 ```text
 📁 BSD_AUTOSAR_ECU/
 │
-├── 📁 01_Docs/                   # Software Requirements Specifications (SRS)
+│
+├── 📁 00_Docs/                   # Software Requirements Specifications (SRS)
 │   ├── README_00_System.md       # System overview & CAN Matrix
 │   ├── README_01_VSG.md          # Vehicle Signals SWC Requirements
 │   ├── README_02_RIN.md          # Radar Input SWC Requirements
 │   ├── README_03_ALG.md          # Algorithm SWC Requirements
 │   ├── README_04_WRN.md          # Warning SWC Requirements
-│   └── README_05_DIA.md          # Diagnostic SWC Requirements
+│   ├── README_05_DIA.md          # Diagnostic SWC Requirements
+│   └── Traceability_Matrix.md    # End-to-end FR -> SWC -> TC -> Status
 │
+├── 📁 01_arxml/                   # AUTOSAR XML system & SWC descriptions (.arxml)
+|
 ├── 📁 02_Matlab/                 # MATLAB initialization & Data Dictionary
 │   ├── bsd.sldd                  # AUTOSAR Data Types (Bus, Aliases, Enums)
 │   └── BSD_*_Init.m              # Calibration parameters & configs
@@ -227,46 +217,55 @@ Hardware-in-the-Loop (HIL) testing was conducted using a dual-STM32 setup in Pro
 │   └── Diagnostic.slx
 │
 ├── 📁 04_STM32_Application/      # STM32CubeIDE Project
-│   ├── App_layer/                # Generated C-code, Rte.c, Rte.h, Rte_Type.h
+│   ├── App_layer/                # Generated C-code (SWCs)
+│   ├── Rte/                      # Hand-written RTE (Rte.c, Rte.h, Rte_Type.h)
 │   ├── BSW/                      # Com, PduR, CanIf
-│   ├── MCAL/                     # Can, Port, Dio , Mcuu 
-│   └── OS/                       # Custom OSEK-style RTOS (MyRTOS)
+│   ├── MCAL/                     # Can, Port, Dio, Mcu
+│   ├── OS/                       # Custom OSEK-style RTOS (MyRTOS)
+│   └── main.c                    # ECU initialization & OS startup
+│
+├── 📁 05_Verification/           # PC-based V&V (MIL / SIL / Unit / Static Analysis)
+│   ├── mil/                      # MATLAB test scripts & mil_results.csv
+│   ├── sil/                      # Host gcc harness, sil_results.csv & pytest suite
+│   ├── unit/                     # Host unit/integration tests with RTE/MCAL stubs
+│   └── reports/                  # pytest HTML reports & cppcheck output
 │
 └── README.md                     # Project overview
 ```
 
-------------------------------------------------------------------------------------------------------
+---
+
 ## 8. Development Status
 
 ```text
-Phase 1 — Core BSD (Completed)
-├── ✅ AUTOSAR SWCs (Simulink + Stateflow)
-├── ✅ Code generation (MISRA-C)
+Phase 1 — Core BSD Implementation (Completed)
+├── ✅ AUTOSAR SWCs (Simulink + AUTOSAR Blockset)
+├── ✅ Code generation (autosar.tlc)
 ├── ✅ AUTOSAR Data Dictionary (bsd.sldd)
-├── ✅ Can driver (bxCAN)
-├── ✅ CanIf (PDU <-> CAN ID mapping)
-├── ✅ PduR (Routing)
-├── ✅ Com module (Signal packing/unpacking)
-├── ✅ Custom OSEK RTOS integration
-├── ✅ Hand-written RTE integration
-└── ✅ HIL Simulation (Proteus dual-STM32)
+├── ✅ Can driver (bxCAN), CanIf, PduR, Com module
+├── ✅ Custom OSEK RTOS (MyRTOS) integration
+└── ✅ Hand-written RTE integration
 
-Phase 2 — Diagnostics (Planned)
-├── 🔲 CanTp
-├── 🔲 Dcm (UDS services)
-└── 🔲 NvM (fault storage)
+Phase 2 — Verification & Validation (In Progress)
+├── ✅ System & SWC SRS Baselining (01_Docs/)
+├── 🔄 MIL Verification (MATLAB scripts)
+├── 🔲 SIL Back-to-Back Testing (gcc + pytest)
+├── 🔲 Host Unit & Integration Tests (Unity + Stubs)
+└── 🔲 Static Analysis (cppcheck)
 
-
+Phase 3 — Diagnostics & Future Extensions (Planned)
+├── 🔲 CanTp & Dcm (UDS services)
+├── 🔲 NvM (DTC fault storage)
+└── 🔲 Gear / Steering gating in BSD_Algorithm_SWC
 ```
-
-------------------------------------------------------------------------------------------------------
-
-## Author
-
-**Abdallah Mohamed Sedik** — Embedded Software Engineer  
-AUTOSAR Classic | Model-Based Development | Automotive Systems
 
 ---
 
-*Built with MATLAB R2024a + STM32CubeIDE | AUTOSAR Classic 4.x | MISRA-C:2012*
-```
+## Author
+
+**Abdallah Mohamed Sedik** — Embedded Software & Automotive V&V Engineer
+AUTOSAR Classic | Model-Based Development | MIL/SIL Testing
+
+---
+
+*Built with MATLAB R2024a + STM32CubeIDE + Python (`pytest`) | AUTOSAR Classic 4.x | MISRA-C:2012*
