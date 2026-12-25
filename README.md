@@ -1,6 +1,8 @@
 # Blind Spot Detection (BSD) ECU — AUTOSAR Classic Portfolio
 
-> **Automotive-grade Blind Spot Detection system built using AUTOSAR Classic architecture, Model-Based Development with MATLAB/Simulink (`autosar.tlc`), a hand-written AUTOSAR RTE/BSW stack, and PC-based MIL/SIL verification.**
+![BSD AUTOSAR SIL CI](https://github.com/Abdallahsedik/BSD-AUTOSAR-System/actions/workflows/ci.yml/badge.svg)
+
+> **Automotive-grade Blind Spot Detection system built using AUTOSAR Classic architecture, Model-Based Development with MATLAB/Simulink (`autosar.tlc`), a hand-written AUTOSAR RTE/BSW stack, and PC-based SIL verification.**
 
 ---
 
@@ -25,11 +27,11 @@ This project implements a **Blind Spot Detection (BSD) ECU** following the **AUT
 
 The project demonstrates an end-to-end embedded software workflow:
 
-- **Requirements Engineering (ASPICE-style):** System and per-SWC SRS documents with requirement IDs and traceability ([`01_Docs/`](./01_Docs/))
+- **Requirements Engineering (ASPICE-style):** System and per-SWC SRS documents with requirement IDs and traceability ([`00_Docs/`](BSD_AUTOSAR_ECU/00_Docs/))
 - **Model-Based Development:** MATLAB/Simulink SWC models with AUTOSAR Blockset and `bsd.sldd` Data Dictionary
 - **AUTOSAR Code Generation:** C code generated via Embedded Coder (`autosar.tlc`)
 - **Hand-written RTE & COM Stack:** `Rte.c`/`Rte.h`, `Com`, `PduR`, `CanIf`, `Can` (bxCAN), and custom OSEK-style RTOS (`MyRTOS`)
-- **PC-Based V&V:** Automated MIL (MATLAB), SIL back-to-back (`gcc` + `pytest`), host Unit/Integration tests, and static analysis (`cppcheck`)
+- **PC-Based V&V:** Automated SIL testing (`gcc` + `pytest`, 47/47 passing), Defect Log, Requirements Traceability Matrix, static analysis (`cppcheck`), and GitHub Actions CI
 
 ### 1.2 Functional Requirements
 
@@ -157,13 +159,13 @@ All system-level and component-level functional requirements (`FR-01` through `F
 Because physical radar sensors and target HIL hardware are not available, verification is executed through a structured **PC-based V&V pipeline**:
 
 ```text
-SRS (01_Docs/) ──▶ MIL (MATLAB sim()) ──▶ SIL Back-to-Back (gcc + pytest) ──▶ Host Unit/Integration (Unity + Stubs) ──▶ cppcheck
+SRS (00_Docs/) ──▶ SIL Testing (gcc + pytest) ──▶ Defect Log & RTM ──▶ Static Analysis (cppcheck) ──▶ GitHub Actions CI
 ```
 
-- **MIL (Model-in-the-Loop):** Automated MATLAB scripts drive Simulink models with requirement-based test vectors and export `mil_results.csv`.
-- **SIL (Software-in-the-Loop):** Generated C code is compiled on host (`gcc`) with RTE stubs, executed with identical test vectors to produce `sil_results.csv`, and verified against MIL outputs using `pytest` (HTML reports).
-- **Unit & Integration Testing:** Host-based C tests verify SWC boundaries and BSW signal packing/routing (`Com`, `PduR`, `CanIf`) with MCAL stubs.
-- **Static Analysis:** `cppcheck` checks MISRA-C / CWE compliance.
+- **SIL (Software-in-the-Loop):** Generated C code for all 5 SWCs is compiled on host (`gcc -Wall -std=c99`) with RTE stubs and verified against SRS requirements using `pytest` (47/47 passed, HTML reports in `05_Verification/reports/`).
+- **Defect Tracking & Traceability:** 7 defects identified and closed (`DEF-001`..`DEF-007` in [`Defect_Log.md`](BSD_AUTOSAR_ECU/05_Verification/reports/Defect_Log.md)); full FR-to-TC mapping in [`Traceability_Matrix.md`](BSD_AUTOSAR_ECU/00_Docs/Traceability_Matrix.md).
+- **Static Analysis:** `cppcheck --std=c99 --enable=warning,style,performance,portability` runs across all 5 SWCs (0 warnings/errors).
+- **CI/CD:** GitHub Actions (`.github/workflows/ci.yml`) compiles all 5 SWCs, executes all 47 SIL tests, runs `cppcheck`, and uploads HTML reports on every push to `main`.
 - **HIL / Physical Bench Testing:** Out of scope (no target ECU/CANoe hardware).
 
 ---
@@ -246,12 +248,13 @@ Phase 1 — Core BSD Implementation (Completed)
 ├── ✅ Custom OSEK RTOS (MyRTOS) integration
 └── ✅ Hand-written RTE integration
 
-Phase 2 — Verification & Validation (In Progress)
-├── ✅ System & SWC SRS Baselining (01_Docs/)
-├── 🔄 MIL Verification (MATLAB scripts)
-├── 🔲 SIL Back-to-Back Testing (gcc + pytest)
-├── 🔲 Host Unit & Integration Tests (Unity + Stubs)
-└── 🔲 Static Analysis (cppcheck)
+Phase 2 — Verification & Validation (Completed — SIL + CI)
+├── ✅ System & SWC SRS Baselining (00_Docs/)
+├── ✅ SIL Testing: 47/47 Passed (VSG 17, RIN 7, ALG 10, WRN 4, DIA 9)
+├── ✅ Defect Log: 7/7 Defects Logged & Closed (DEF-001..DEF-007)
+├── ✅ Static Analysis: cppcheck (0 warnings / 0 errors)
+├── ✅ GitHub Actions CI (.github/workflows/ci.yml)
+└── 🔲 FR-11 Static Timing Review (MyRTOS / main.c)
 
 Phase 3 — Diagnostics & Future Extensions (Planned)
 ├── 🔲 CanTp & Dcm (UDS services)
