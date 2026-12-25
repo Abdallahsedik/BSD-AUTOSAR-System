@@ -9,9 +9,9 @@
 
 | Defect ID | Date | SWC / Module | Req ID | Failed Test Case | Severity | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| **DEF-001** | 2026-12-25 | `BSD_VehicleSignals_SWC` | `VSG-FR-07` | `test_vsg_tc01_speed_valid_boundaries` | High | Open |
-| **DEF-002** | 2026-12-25 | `BSD_VehicleSignals_SWC` | `VSG-FR-09` | `test_vsg_tc07_steering_valid_boundaries` | Medium | Open |
-| **DEF-003** | 2026-12-25 | `BSD_VehicleSignals_SWC` | `VSG-FR-14`, `VSG-FR-16` | `test_vsg_tc09_startup_failsafe_until_3_cycles` | High | Open |
+| **DEF-001** | 2026-12-25 | `BSD_VehicleSignals_SWC` | `VSG-FR-07` | `test_vsg_tc01_speed_valid_boundaries` | High | Closed (Verified) |
+| **DEF-002** | 2026-12-25 | `BSD_VehicleSignals_SWC` | `VSG-FR-09` | `test_vsg_tc07_steering_valid_boundaries` | Medium | Closed (Verified) |
+| **DEF-003** | 2026-12-25 | `BSD_VehicleSignals_SWC` | `VSG-FR-14`, `VSG-FR-16` | `test_vsg_tc09_startup_failsafe_until_3_cycles` | High | Closed (Verified) |
 
 ---
 
