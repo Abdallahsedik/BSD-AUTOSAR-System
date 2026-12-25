@@ -35,8 +35,8 @@ The project demonstrates an end-to-end embedded software workflow:
 
 All system-level and component-level functional requirements (`FR-01` through `FR-15`) are maintained in a single source of truth:
 
-- **System SRS:** [`01_Docs/README_00_System.md`](./01_Docs/README_00_System.md)
-- **SWC Specs:** [`README_01_VSG.md`](./01_Docs/README_01_VSG.md) · [`README_02_RIN.md`](./01_Docs/README_02_RIN.md) · [`README_03_ALG.md`](./01_Docs/README_03_ALG.md) · [`README_04_WRN.md`](./01_Docs/README_04_WRN.md) · [`README_05_DIA.md`](./01_Docs/README_05_DIA.md)
+- **System SRS:** [`00_Docs/README_00_System.md`](BSD_AUTOSAR_ECU/00_Docs/README_00_System.md)
+- **SWC Specs:** [`README_01_VSG.md`](BSD_AUTOSAR_ECU/00_Docs/README_01_VSG.md) · [`README_02_RIN.md`](BSD_AUTOSAR_ECU/00_Docs/README_02_RIN.md) · [`README_03_ALG.md`](BSD_AUTOSAR_ECU/00_Docs/README_03_ALG.md) · [`README_04_WRN.md`](BSD_AUTOSAR_ECU/00_Docs/README_04_WRN.md) · [`README_05_DIA.md`](BSD_AUTOSAR_ECU/00_Docs/README_05_DIA.md)
 
 ### 1.3 Quality Goals
 
