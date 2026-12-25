@@ -26,7 +26,7 @@ typedef uint8 Rte_StatusType;
 #include "RadarInput_swc/Rte_RadarInput.h"
 #include "VehicleSignal_swc/Rte_VehicleSignals.h"
 #include "Algorithm_swc/Rte_Algorithm.h"
-#include "Warning_swc/Rte_Warning.h"
+#include "warning_swc/Rte_Warning.h"
 #include "Diagnostic_swc/Rte_Diagnostic.h"
 
 #endif /* RTE_H_ */

@@ -46,38 +46,32 @@ static DiagEventStatus_T g_Diag_TurnSignal_Event;
 /* ========================================================================== */
 
 /* Reads raw data from CAN via COM module */
-Std_ReturnType Rte_Read_RadarInput_RPort_RadarLeft_Distance_Raw(uint16* u) {
-    return Com_ReceiveSignal(COM_SIG_RADAR_LEFT_DIST, (void*)u);
+Distance_Raw_T Rte_IRead_RadarInput_RE_RadarInput_Run_RPort_RadarLeft_Distance_Raw(void) {
+    Distance_Raw_T val = 0U; Com_ReceiveSignal(COM_SIG_RADAR_LEFT_DIST, (void*)&val); return val;
 }
-Std_ReturnType Rte_Read_RadarInput_RPort_RadarLeft_Status_Raw(uint8* u) {
-    return Com_ReceiveSignal(COM_SIG_RADAR_LEFT_STATUS, (void*)u);
+Status_Raw_T Rte_IRead_RadarInput_RE_RadarInput_Run_RPort_RadarLeft_Status_Raw(void) {
+    Status_Raw_T val = 0U; Com_ReceiveSignal(COM_SIG_RADAR_LEFT_STATUS, (void*)&val); return val;
 }
-Std_ReturnType Rte_Read_RadarInput_RPort_RadarRight_Distance_Raw(uint16* u) {
-    return Com_ReceiveSignal(COM_SIG_RADAR_RIGHT_DIST, (void*)u);
+Distance_Raw_T Rte_IRead_RadarInput_RE_RadarInput_Run_RPort_RadarRight_Distance_Raw(void) {
+    Distance_Raw_T val = 0U; Com_ReceiveSignal(COM_SIG_RADAR_RIGHT_DIST, (void*)&val); return val;
 }
-Std_ReturnType Rte_Read_RadarInput_RPort_RadarRight_Status_Raw(uint8* u) {
-    return Com_ReceiveSignal(COM_SIG_RADAR_RIGHT_STATUS, (void*)u);
+Status_Raw_T Rte_IRead_RadarInput_RE_RadarInput_Run_RPort_RadarRight_Status_Raw(void) {
+    Status_Raw_T val = 0U; Com_ReceiveSignal(COM_SIG_RADAR_RIGHT_STATUS, (void*)&val); return val;
 }
 
 /* Writes processed data to Inter-SWC Buffers */
-Std_ReturnType Rte_Write_RadarInput_PPort_RadarData_Left_Distance(float32 u) {
-    g_RadarLeft_Distance = u; return E_OK;
+void Rte_IWrite_RadarInput_RE_RadarInput_Run_PPort_RadarData_Left_Distance(Distance_m_T u) {
+    g_RadarLeft_Distance = u;
 }
-Std_ReturnType Rte_Write_RadarInput_PPort_RadarData_Left_Status(RadarStatus_T u) {
-    g_RadarLeft_Status = u; return E_OK;
+void Rte_IWrite_RadarInput_RE_RadarInput_Run_PPort_RadarData_Left_Status(RadarStatus_T u) {
+    g_RadarLeft_Status = u;
 }
-Std_ReturnType Rte_Write_RadarInput_PPort_RadarData_Right_Distance(float32 u) {
-    g_RadarRight_Distance = u; return E_OK;
+void Rte_IWrite_RadarInput_RE_RadarInput_Run_PPort_RadarData_Right_Distance(Distance_m_T u) {
+    g_RadarRight_Distance = u;
 }
-Std_ReturnType Rte_Write_RadarInput_PPort_RadarData_Right_Status(RadarStatus_T u) {
-    g_RadarRight_Status = u; return E_OK;
+void Rte_IWrite_RadarInput_RE_RadarInput_Run_PPort_RadarData_Right_Status(RadarStatus_T u) {
+    g_RadarRight_Status = u;
 }
-
-/* Invalidate functions (not strictly needed for this architecture, but required to link) */
-Std_ReturnType Rte_Invalidate_RadarInput_PPort_RadarData_Left_Status(void) { return E_OK; }
-Std_ReturnType Rte_Invalidate_RadarInput_PPort_RadarData_Left_Distance(void) { return E_OK; }
-Std_ReturnType Rte_Invalidate_RadarInput_PPort_RadarData_Right_Status(void) { return E_OK; }
-Std_ReturnType Rte_Invalidate_RadarInput_PPort_RadarData_Right_Distance(void) { return E_OK; }
 
 
 /* ========================================================================== */
@@ -85,42 +79,42 @@ Std_ReturnType Rte_Invalidate_RadarInput_PPort_RadarData_Right_Distance(void) { 
 /* ========================================================================== */
 
 /* Reads raw data from CAN via COM module */
-uint8 Rte_IRead_VehicleSignals_VehicleSignals_Step_RPort_Gear_Raw_Gear_Raw(void) {
-    uint8 val = 0; Com_ReceiveSignal(COM_SIG_GEAR, (void*)&val); return val;
+Gear_Raw_T Rte_IRead_VehicleSignals_RE_VehicleSignals_Run_RPort_Gear_Raw_Gear_Raw(void) {
+    Gear_Raw_T val = 0U; Com_ReceiveSignal(COM_SIG_GEAR, (void*)&val); return val;
 }
-sint16 Rte_IRead_VehicleSignals_VehicleSignals_Step_RPort_Steering_Raw_Raw_steering(void) {
-    sint16 val = 0; Com_ReceiveSignal(COM_SIG_STEERING_ANGLE, (void*)&val); return val;
+Steering_Raw_T Rte_IRead_VehicleSignals_RE_VehicleSignals_Run_RPort_Steering_Raw_Raw_steering(void) {
+    Steering_Raw_T val = 0; Com_ReceiveSignal(COM_SIG_STEERING_ANGLE, (void*)&val); return val;
 }
-uint8 Rte_IRead_VehicleSignals_VehicleSignals_Step_RPort_TurnSignal_Raw_Raw_turn_sig(void) {
-    uint8 val = 0; Com_ReceiveSignal(COM_SIG_TURN_SIGNAL, (void*)&val); return val;
+TurnSignal_Raw_T Rte_IRead_VehicleSignals_RE_VehicleSignals_Run_RPort_TurnSignal_Raw_Raw_turn_sig(void) {
+    TurnSignal_Raw_T val = 0U; Com_ReceiveSignal(COM_SIG_TURN_SIGNAL, (void*)&val); return val;
 }
-uint16 Rte_IRead_VehicleSignals_VehicleSignals_Step_RPort_Vehicle_Speed_Raw_Vehicle_Speed_Raw(void) {
-    uint16 val = 0; Com_ReceiveSignal(COM_SIG_VEHICLE_SPEED, (void*)&val); return val;
+Speed_Raw_T Rte_IRead_VehicleSignals_RE_VehicleSignals_Run_RPort_Vehicle_Speed_Raw_Vehicle_Speed_Raw(void) {
+    Speed_Raw_T val = 0U; Com_ReceiveSignal(COM_SIG_VEHICLE_SPEED, (void*)&val); return val;
 }
 
 /* Writes processed data to Inter-SWC Buffers */
-void Rte_IWrite_VehicleSignals_VehicleSignals_Step_PPort_VehicleData_Steering_Status(SignalStatus_T u) {
+void Rte_IWrite_VehicleSignals_RE_VehicleSignals_Run_PPort_VehicleData_Steering_Status(SignalStatus_T u) {
     g_Steering_Status = u;
 }
-void Rte_IWrite_VehicleSignals_VehicleSignals_Step_PPort_VehicleData_Steering_Angle(float32 u) {
+void Rte_IWrite_VehicleSignals_RE_VehicleSignals_Run_PPort_VehicleData_Steering_Angle(Steering_Angle_T u) {
     g_Steering_Angle = u;
 }
-void Rte_IWrite_VehicleSignals_VehicleSignals_Step_PPort_VehicleData_Gear_Status(SignalStatus_T u) {
+void Rte_IWrite_VehicleSignals_RE_VehicleSignals_Run_PPort_VehicleData_Gear_Status(SignalStatus_T u) {
     g_Gear_Status = u;
 }
-void Rte_IWrite_VehicleSignals_VehicleSignals_Step_PPort_VehicleData_Gear(Gear_T u) {
+void Rte_IWrite_VehicleSignals_RE_VehicleSignals_Run_PPort_VehicleData_Gear(Gear_T u) {
     g_Gear = u;
 }
-void Rte_IWrite_VehicleSignals_VehicleSignals_Step_PPort_VehicleData_TurnSignal_Status(SignalStatus_T u) {
+void Rte_IWrite_VehicleSignals_RE_VehicleSignals_Run_PPort_VehicleData_TurnSignal_Status(SignalStatus_T u) {
     g_TurnSignal_Status = u;
 }
-void Rte_IWrite_VehicleSignals_VehicleSignals_Step_PPort_VehicleData_TurnSignal(TurnSignal_T u) {
+void Rte_IWrite_VehicleSignals_RE_VehicleSignals_Run_PPort_VehicleData_TurnSignal(TurnSignal_T u) {
     g_TurnSignal = u;
 }
-void Rte_IWrite_VehicleSignals_VehicleSignals_Step_PPort_VehicleData_Vehicle_Speed(float32 u) {
+void Rte_IWrite_VehicleSignals_RE_VehicleSignals_Run_PPort_VehicleData_Vehicle_Speed(Vehicle_Speed_T u) {
     g_Vehicle_Speed = u;
 }
-void Rte_IWrite_VehicleSignals_VehicleSignals_Step_PPort_VehicleData_Speed_Status(SignalStatus_T u) {
+void Rte_IWrite_VehicleSignals_RE_VehicleSignals_Run_PPort_VehicleData_Speed_Status(SignalStatus_T u) {
     g_Speed_Status = u;
 }
 
@@ -145,8 +139,14 @@ float32 Rte_IRead_Algorithm_RE_Algorithm_Run_RPort_RadarData_Left_Distance(void)
 RadarStatus_T Rte_IRead_Algorithm_RE_Algorithm_Run_RPort_RadarData_Left_Status(void) {
     return g_RadarLeft_Status;
 }
-float32 Rte_IRead_Algorithm_RE_Algorithm_Run_RPort_VehicleData_Vehicle_Speed(void) {
+Vehicle_Speed_T Rte_IRead_Algorithm_RE_Algorithm_Run_RPort_VehicleData_Vehicle_Speed(void) {
     return g_Vehicle_Speed;
+}
+TurnSignal_T Rte_IRead_Algorithm_RE_Algorithm_Run_RPort_VehicleData_TurnSignal(void) {
+    return g_TurnSignal;
+}
+SignalStatus_T Rte_IRead_Algorithm_RE_Algorithm_Run_RPort_VehicleData_TurnSignal_Status(void) {
+    return g_TurnSignal_Status;
 }
 
 /* Writes Algorithm state to Inter-SWC Buffers */

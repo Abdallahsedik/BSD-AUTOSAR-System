@@ -60,9 +60,9 @@ void task1(void)
         Can_MainFunction_Read();
 
         /* 3. Execute AUTOSAR Runnables */
-        /* These will call Rte_Read -> Com_ReceiveSignal to get CAN data */
+        /* These will call Rte_IRead -> Com_ReceiveSignal to get CAN data */
         RE_RadarInput_Run();
-        VehicleSignals_Step();
+        RE_VehicleSignals_Run();
 
         /* Run core BSD logic */
         RE_Algorithm_Run();
