@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-Auto generated XML Component Description for model Algorithm
-Model version                : 1.21
+Auto generated XML Component Description
 Simulink Coder version       : Simulink Coder 24.1 (R2024a) 19-Nov-2023
-XML source code generated on : Mon Oct 12 14:48:58 2026
-Model Checksum               : 2342244579 2843595120 1406120160 201158746
+XML source code generated on : Fri Dec 25 20:36:02 2026
 -->
 <AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00051.xsd">
     <AR-PACKAGES>

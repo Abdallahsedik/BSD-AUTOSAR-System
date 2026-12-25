@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 Auto generated XML Component Description for model VehicleSignals
-Model version                : 1.56
+Model version                : 1.67
 Simulink Coder version       : Simulink Coder 24.1 (R2024a) 19-Nov-2023
-XML source code generated on : Sun Oct 11 22:51:35 2026
-Model Checksum               : 2830651521 90967090 2401272097 2193361061
+XML source code generated on : Fri Dec 25 20:35:31 2026
+Model Checksum               : 3205029490 2502996963 2552506088 3448601009
 -->
 <AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00051.xsd">
     <AR-PACKAGES>
@@ -26,16 +26,10 @@ Model Checksum               : 2830651521 90967090 2401272097 2193361061
                                     <HANDLE-NEVER-RECEIVED>false</HANDLE-NEVER-RECEIVED>
                                     <HANDLE-TIMEOUT-TYPE>NONE</HANDLE-TIMEOUT-TYPE>
                                     <INIT-VALUE>
-                                        <APPLICATION-VALUE-SPECIFICATION>
-                                            <SHORT-LABEL>DefaultInitValue_Raw_turn_sig</SHORT-LABEL>
-                                            <CATEGORY>VALUE</CATEGORY>
-                                            <SW-VALUE-CONT>
-                                                <UNIT-REF DEST="UNIT">/DataTypes/Units/NoUnit</UNIT-REF>
-                                                <SW-VALUES-PHYS>
-                                                    <V>0</V>
-                                                </SW-VALUES-PHYS>
-                                            </SW-VALUE-CONT>
-                                        </APPLICATION-VALUE-SPECIFICATION>
+                                        <NUMERICAL-VALUE-SPECIFICATION>
+                                            <SHORT-LABEL>DefaultInitValue_TurnSignal_Raw_T</SHORT-LABEL>
+                                            <VALUE>0</VALUE>
+                                        </NUMERICAL-VALUE-SPECIFICATION>
                                     </INIT-VALUE>
                                 </NONQUEUED-RECEIVER-COM-SPEC>
                             </REQUIRED-COM-SPECS>
@@ -53,16 +47,10 @@ Model Checksum               : 2830651521 90967090 2401272097 2193361061
                                     <HANDLE-NEVER-RECEIVED>false</HANDLE-NEVER-RECEIVED>
                                     <HANDLE-TIMEOUT-TYPE>NONE</HANDLE-TIMEOUT-TYPE>
                                     <INIT-VALUE>
-                                        <APPLICATION-VALUE-SPECIFICATION>
-                                            <SHORT-LABEL>DefaultInitValue_Gear_Raw</SHORT-LABEL>
-                                            <CATEGORY>VALUE</CATEGORY>
-                                            <SW-VALUE-CONT>
-                                                <UNIT-REF DEST="UNIT">/DataTypes/Units/NoUnit</UNIT-REF>
-                                                <SW-VALUES-PHYS>
-                                                    <V>0</V>
-                                                </SW-VALUES-PHYS>
-                                            </SW-VALUE-CONT>
-                                        </APPLICATION-VALUE-SPECIFICATION>
+                                        <NUMERICAL-VALUE-SPECIFICATION>
+                                            <SHORT-LABEL>DefaultInitValue_Gear_Raw_T</SHORT-LABEL>
+                                            <VALUE>0</VALUE>
+                                        </NUMERICAL-VALUE-SPECIFICATION>
                                     </INIT-VALUE>
                                 </NONQUEUED-RECEIVER-COM-SPEC>
                             </REQUIRED-COM-SPECS>
@@ -80,16 +68,10 @@ Model Checksum               : 2830651521 90967090 2401272097 2193361061
                                     <HANDLE-NEVER-RECEIVED>false</HANDLE-NEVER-RECEIVED>
                                     <HANDLE-TIMEOUT-TYPE>NONE</HANDLE-TIMEOUT-TYPE>
                                     <INIT-VALUE>
-                                        <APPLICATION-VALUE-SPECIFICATION>
-                                            <SHORT-LABEL>DefaultInitValue_Raw_steering</SHORT-LABEL>
-                                            <CATEGORY>VALUE</CATEGORY>
-                                            <SW-VALUE-CONT>
-                                                <UNIT-REF DEST="UNIT">/DataTypes/Units/NoUnit</UNIT-REF>
-                                                <SW-VALUES-PHYS>
-                                                    <V>0</V>
-                                                </SW-VALUES-PHYS>
-                                            </SW-VALUE-CONT>
-                                        </APPLICATION-VALUE-SPECIFICATION>
+                                        <NUMERICAL-VALUE-SPECIFICATION>
+                                            <SHORT-LABEL>DefaultInitValue_Steering_Raw_T</SHORT-LABEL>
+                                            <VALUE>0</VALUE>
+                                        </NUMERICAL-VALUE-SPECIFICATION>
                                     </INIT-VALUE>
                                 </NONQUEUED-RECEIVER-COM-SPEC>
                             </REQUIRED-COM-SPECS>
@@ -107,16 +89,10 @@ Model Checksum               : 2830651521 90967090 2401272097 2193361061
                                     <HANDLE-NEVER-RECEIVED>false</HANDLE-NEVER-RECEIVED>
                                     <HANDLE-TIMEOUT-TYPE>NONE</HANDLE-TIMEOUT-TYPE>
                                     <INIT-VALUE>
-                                        <APPLICATION-VALUE-SPECIFICATION>
-                                            <SHORT-LABEL>DefaultInitValue_Vehicle_Speed_Raw</SHORT-LABEL>
-                                            <CATEGORY>VALUE</CATEGORY>
-                                            <SW-VALUE-CONT>
-                                                <UNIT-REF DEST="UNIT">/DataTypes/Units/NoUnit</UNIT-REF>
-                                                <SW-VALUES-PHYS>
-                                                    <V>0</V>
-                                                </SW-VALUES-PHYS>
-                                            </SW-VALUE-CONT>
-                                        </APPLICATION-VALUE-SPECIFICATION>
+                                        <NUMERICAL-VALUE-SPECIFICATION>
+                                            <SHORT-LABEL>DefaultInitValue_Speed_Raw_T</SHORT-LABEL>
+                                            <VALUE>0</VALUE>
+                                        </NUMERICAL-VALUE-SPECIFICATION>
                                     </INIT-VALUE>
                                 </NONQUEUED-RECEIVER-COM-SPEC>
                             </REQUIRED-COM-SPECS>
@@ -141,16 +117,10 @@ Model Checksum               : 2830651521 90967090 2401272097 2193361061
                                     <HANDLE-OUT-OF-RANGE>NONE</HANDLE-OUT-OF-RANGE>
                                     <USES-END-TO-END-PROTECTION>false</USES-END-TO-END-PROTECTION>
                                     <INIT-VALUE>
-                                        <APPLICATION-VALUE-SPECIFICATION>
-                                            <SHORT-LABEL>DefaultInitValue_Steering_Angle</SHORT-LABEL>
-                                            <CATEGORY>VALUE</CATEGORY>
-                                            <SW-VALUE-CONT>
-                                                <UNIT-REF DEST="UNIT">/DataTypes/Units/NoUnit</UNIT-REF>
-                                                <SW-VALUES-PHYS>
-                                                    <V>0</V>
-                                                </SW-VALUES-PHYS>
-                                            </SW-VALUE-CONT>
-                                        </APPLICATION-VALUE-SPECIFICATION>
+                                        <NUMERICAL-VALUE-SPECIFICATION>
+                                            <SHORT-LABEL>DefaultInitValue_Steering_Angle_T</SHORT-LABEL>
+                                            <VALUE>0</VALUE>
+                                        </NUMERICAL-VALUE-SPECIFICATION>
                                     </INIT-VALUE>
                                 </NONQUEUED-SENDER-COM-SPEC>
                                 <NONQUEUED-SENDER-COM-SPEC>
@@ -202,16 +172,10 @@ Model Checksum               : 2830651521 90967090 2401272097 2193361061
                                     <HANDLE-OUT-OF-RANGE>NONE</HANDLE-OUT-OF-RANGE>
                                     <USES-END-TO-END-PROTECTION>false</USES-END-TO-END-PROTECTION>
                                     <INIT-VALUE>
-                                        <APPLICATION-VALUE-SPECIFICATION>
-                                            <SHORT-LABEL>DefaultInitValue_Vehicle_Speed</SHORT-LABEL>
-                                            <CATEGORY>VALUE</CATEGORY>
-                                            <SW-VALUE-CONT>
-                                                <UNIT-REF DEST="UNIT">/DataTypes/Units/NoUnit</UNIT-REF>
-                                                <SW-VALUES-PHYS>
-                                                    <V>0</V>
-                                                </SW-VALUES-PHYS>
-                                            </SW-VALUE-CONT>
-                                        </APPLICATION-VALUE-SPECIFICATION>
+                                        <NUMERICAL-VALUE-SPECIFICATION>
+                                            <SHORT-LABEL>DefaultInitValue_Vehicle_Speed_T</SHORT-LABEL>
+                                            <VALUE>0</VALUE>
+                                        </NUMERICAL-VALUE-SPECIFICATION>
                                     </INIT-VALUE>
                                 </NONQUEUED-SENDER-COM-SPEC>
                                 <NONQUEUED-SENDER-COM-SPEC>
@@ -238,7 +202,7 @@ Model Checksum               : 2830651521 90967090 2401272097 2193361061
                             <EVENTS>
                                 <TIMING-EVENT UUID="447ece01-456d-53ab-bed2-a8815419f311">
                                     <SHORT-NAME>TE_20ms_VehicleSignals</SHORT-NAME>
-                                    <START-ON-EVENT-REF DEST="RUNNABLE-ENTITY">/Components/VehicleSignals/VehicleSignals_IB/VehicleSignals_Step</START-ON-EVENT-REF>
+                                    <START-ON-EVENT-REF DEST="RUNNABLE-ENTITY">/Components/VehicleSignals/VehicleSignals_IB/RE_VehicleSignals_Run</START-ON-EVENT-REF>
                                     <PERIOD>0.02</PERIOD>
                                 </TIMING-EVENT>
                             </EVENTS>
@@ -251,7 +215,7 @@ Model Checksum               : 2830651521 90967090 2401272097 2193361061
                                     <SYMBOL>VehicleSignals_Init</SYMBOL>
                                 </RUNNABLE-ENTITY>
                                 <RUNNABLE-ENTITY UUID="386d483b-d4aa-5bc3-1631-cd3b9036b9c8">
-                                    <SHORT-NAME>VehicleSignals_Step</SHORT-NAME>
+                                    <SHORT-NAME>RE_VehicleSignals_Run</SHORT-NAME>
                                     <MINIMUM-START-INTERVAL>0</MINIMUM-START-INTERVAL>
                                     <CAN-BE-INVOKED-CONCURRENTLY>false</CAN-BE-INVOKED-CONCURRENTLY>
                                     <DATA-READ-ACCESSS>
@@ -366,7 +330,7 @@ Model Checksum               : 2830651521 90967090 2401272097 2193361061
                                             </ACCESSED-VARIABLE>
                                         </VARIABLE-ACCESS>
                                     </DATA-WRITE-ACCESSS>
-                                    <SYMBOL>VehicleSignals_Step</SYMBOL>
+                                    <SYMBOL>RE_VehicleSignals_Run</SYMBOL>
                                 </RUNNABLE-ENTITY>
                             </RUNNABLES>
                             <SUPPORTS-MULTIPLE-INSTANTIATION>false</SUPPORTS-MULTIPLE-INSTANTIATION>

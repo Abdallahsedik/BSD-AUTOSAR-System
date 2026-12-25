@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 Auto generated XML Component Description for model Algorithm
-Model version                : 1.21
+Model version                : 1.26
 Simulink Coder version       : Simulink Coder 24.1 (R2024a) 19-Nov-2023
-XML source code generated on : Mon Oct 12 14:48:57 2026
-Model Checksum               : 2342244579 2843595120 1406120160 201158746
+XML source code generated on : Fri Dec 25 20:34:36 2026
+Model Checksum               : 2534248995 3371716023 3691385358 2628426554
 -->
 <AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00051.xsd">
     <AR-PACKAGES>
@@ -56,16 +56,10 @@ Model Checksum               : 2342244579 2843595120 1406120160 201158746
                                     <HANDLE-NEVER-RECEIVED>false</HANDLE-NEVER-RECEIVED>
                                     <HANDLE-TIMEOUT-TYPE>NONE</HANDLE-TIMEOUT-TYPE>
                                     <INIT-VALUE>
-                                        <APPLICATION-VALUE-SPECIFICATION>
-                                            <SHORT-LABEL>DefaultInitValue_Vehicle_Speed</SHORT-LABEL>
-                                            <CATEGORY>VALUE</CATEGORY>
-                                            <SW-VALUE-CONT>
-                                                <UNIT-REF DEST="UNIT">/DataTypes/Units/NoUnit</UNIT-REF>
-                                                <SW-VALUES-PHYS>
-                                                    <V>0</V>
-                                                </SW-VALUES-PHYS>
-                                            </SW-VALUE-CONT>
-                                        </APPLICATION-VALUE-SPECIFICATION>
+                                        <NUMERICAL-VALUE-SPECIFICATION>
+                                            <SHORT-LABEL>DefaultInitValue_Vehicle_Speed_T</SHORT-LABEL>
+                                            <VALUE>0</VALUE>
+                                        </NUMERICAL-VALUE-SPECIFICATION>
                                     </INIT-VALUE>
                                 </NONQUEUED-RECEIVER-COM-SPEC>
                                 <NONQUEUED-RECEIVER-COM-SPEC>
@@ -179,16 +173,10 @@ Model Checksum               : 2342244579 2843595120 1406120160 201158746
                                     <HANDLE-NEVER-RECEIVED>false</HANDLE-NEVER-RECEIVED>
                                     <HANDLE-TIMEOUT-TYPE>NONE</HANDLE-TIMEOUT-TYPE>
                                     <INIT-VALUE>
-                                        <APPLICATION-VALUE-SPECIFICATION>
-                                            <SHORT-LABEL>DefaultInitValue_Distance</SHORT-LABEL>
-                                            <CATEGORY>VALUE</CATEGORY>
-                                            <SW-VALUE-CONT>
-                                                <UNIT-REF DEST="UNIT">/DataTypes/Units/NoUnit</UNIT-REF>
-                                                <SW-VALUES-PHYS>
-                                                    <V>0</V>
-                                                </SW-VALUES-PHYS>
-                                            </SW-VALUE-CONT>
-                                        </APPLICATION-VALUE-SPECIFICATION>
+                                        <NUMERICAL-VALUE-SPECIFICATION>
+                                            <SHORT-LABEL>DefaultInitValue_Distance_m_T</SHORT-LABEL>
+                                            <VALUE>0</VALUE>
+                                        </NUMERICAL-VALUE-SPECIFICATION>
                                     </INIT-VALUE>
                                 </NONQUEUED-RECEIVER-COM-SPEC>
                             </REQUIRED-COM-SPECS>
@@ -221,16 +209,10 @@ Model Checksum               : 2342244579 2843595120 1406120160 201158746
                                     <HANDLE-NEVER-RECEIVED>false</HANDLE-NEVER-RECEIVED>
                                     <HANDLE-TIMEOUT-TYPE>NONE</HANDLE-TIMEOUT-TYPE>
                                     <INIT-VALUE>
-                                        <APPLICATION-VALUE-SPECIFICATION>
-                                            <SHORT-LABEL>DefaultInitValue_Distance</SHORT-LABEL>
-                                            <CATEGORY>VALUE</CATEGORY>
-                                            <SW-VALUE-CONT>
-                                                <UNIT-REF DEST="UNIT">/DataTypes/Units/NoUnit</UNIT-REF>
-                                                <SW-VALUES-PHYS>
-                                                    <V>0</V>
-                                                </SW-VALUES-PHYS>
-                                            </SW-VALUE-CONT>
-                                        </APPLICATION-VALUE-SPECIFICATION>
+                                        <NUMERICAL-VALUE-SPECIFICATION>
+                                            <SHORT-LABEL>DefaultInitValue_Distance_m_T</SHORT-LABEL>
+                                            <VALUE>0</VALUE>
+                                        </NUMERICAL-VALUE-SPECIFICATION>
                                     </INIT-VALUE>
                                 </NONQUEUED-RECEIVER-COM-SPEC>
                             </REQUIRED-COM-SPECS>
@@ -291,48 +273,12 @@ Model Checksum               : 2342244579 2843595120 1406120160 201158746
                                     <MINIMUM-START-INTERVAL>0</MINIMUM-START-INTERVAL>
                                     <CAN-BE-INVOKED-CONCURRENTLY>false</CAN-BE-INVOKED-CONCURRENTLY>
                                     <DATA-READ-ACCESSS>
-                                        <VARIABLE-ACCESS UUID="66d2e748-f369-54f7-74e6-390837668343">
-                                            <SHORT-NAME>IN_RPort_RadarData_Right_Status</SHORT-NAME>
-                                            <ACCESSED-VARIABLE>
-                                                <AUTOSAR-VARIABLE-IREF>
-                                                    <PORT-PROTOTYPE-REF DEST="R-PORT-PROTOTYPE">/Components/Algorithm/RPort_RadarData_Right</PORT-PROTOTYPE-REF>
-                                                    <TARGET-DATA-PROTOTYPE-REF DEST="VARIABLE-DATA-PROTOTYPE">/Interfaces/SRI_RadarData/Status</TARGET-DATA-PROTOTYPE-REF>
-                                                </AUTOSAR-VARIABLE-IREF>
-                                            </ACCESSED-VARIABLE>
-                                        </VARIABLE-ACCESS>
                                         <VARIABLE-ACCESS UUID="5a7bcc78-e70e-5abb-b2e8-52d12c4cd149">
                                             <SHORT-NAME>IN_RPort_VehicleData_Speed_Status</SHORT-NAME>
                                             <ACCESSED-VARIABLE>
                                                 <AUTOSAR-VARIABLE-IREF>
                                                     <PORT-PROTOTYPE-REF DEST="R-PORT-PROTOTYPE">/Components/Algorithm/RPort_VehicleData</PORT-PROTOTYPE-REF>
                                                     <TARGET-DATA-PROTOTYPE-REF DEST="VARIABLE-DATA-PROTOTYPE">/Interfaces/SRI_VehicleData/Speed_Status</TARGET-DATA-PROTOTYPE-REF>
-                                                </AUTOSAR-VARIABLE-IREF>
-                                            </ACCESSED-VARIABLE>
-                                        </VARIABLE-ACCESS>
-                                        <VARIABLE-ACCESS UUID="32347799-ae2d-5b70-0a43-87f531ff20e4">
-                                            <SHORT-NAME>IN_RPort_RadarData_Right_Distance</SHORT-NAME>
-                                            <ACCESSED-VARIABLE>
-                                                <AUTOSAR-VARIABLE-IREF>
-                                                    <PORT-PROTOTYPE-REF DEST="R-PORT-PROTOTYPE">/Components/Algorithm/RPort_RadarData_Right</PORT-PROTOTYPE-REF>
-                                                    <TARGET-DATA-PROTOTYPE-REF DEST="VARIABLE-DATA-PROTOTYPE">/Interfaces/SRI_RadarData/Distance</TARGET-DATA-PROTOTYPE-REF>
-                                                </AUTOSAR-VARIABLE-IREF>
-                                            </ACCESSED-VARIABLE>
-                                        </VARIABLE-ACCESS>
-                                        <VARIABLE-ACCESS UUID="28f06cce-c007-5772-3566-fbc6ad36cff8">
-                                            <SHORT-NAME>IN_RPort_RadarData_Left_Distance</SHORT-NAME>
-                                            <ACCESSED-VARIABLE>
-                                                <AUTOSAR-VARIABLE-IREF>
-                                                    <PORT-PROTOTYPE-REF DEST="R-PORT-PROTOTYPE">/Components/Algorithm/RPort_RadarData_Left</PORT-PROTOTYPE-REF>
-                                                    <TARGET-DATA-PROTOTYPE-REF DEST="VARIABLE-DATA-PROTOTYPE">/Interfaces/SRI_RadarData/Distance</TARGET-DATA-PROTOTYPE-REF>
-                                                </AUTOSAR-VARIABLE-IREF>
-                                            </ACCESSED-VARIABLE>
-                                        </VARIABLE-ACCESS>
-                                        <VARIABLE-ACCESS UUID="0838f4ee-7f93-5df5-d9ab-fb340c075eb6">
-                                            <SHORT-NAME>IN_RPort_RadarData_Left_Status</SHORT-NAME>
-                                            <ACCESSED-VARIABLE>
-                                                <AUTOSAR-VARIABLE-IREF>
-                                                    <PORT-PROTOTYPE-REF DEST="R-PORT-PROTOTYPE">/Components/Algorithm/RPort_RadarData_Left</PORT-PROTOTYPE-REF>
-                                                    <TARGET-DATA-PROTOTYPE-REF DEST="VARIABLE-DATA-PROTOTYPE">/Interfaces/SRI_RadarData/Status</TARGET-DATA-PROTOTYPE-REF>
                                                 </AUTOSAR-VARIABLE-IREF>
                                             </ACCESSED-VARIABLE>
                                         </VARIABLE-ACCESS>

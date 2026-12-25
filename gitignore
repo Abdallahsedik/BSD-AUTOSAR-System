@@ -1,0 +1,39 @@
+# === MATLAB / Simulink Cache & Temp ===
+slprj/
+*.slxc
+*.autosave
+*.asv
+*.m~
+*.mex*
+*~
+
+# === C / GCC / Build Outputs ===
+*.o
+*.d
+*.obj
+*.exe
+*.out
+*.elf
+*.bin
+*.hex
+*.map
+
+# === STM32CubeIDE ===
+Debug/
+Release/
+.metadata/
+
+# === Python / Pytest ===
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# === OS / IDE ===
+Thumbs.db
+.DS_Store
+.vscode/
+
+!05_Verification/reports/*.html
+!05_Verification/reports/*.md

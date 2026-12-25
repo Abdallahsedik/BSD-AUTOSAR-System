@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Auto generated XML Component Description for model bsd
+Model version                : 1.48
+Simulink Coder version       : Simulink Coder 24.1 (R2024a) 19-Nov-2023
+XML source code generated on : Fri Dec 25 20:36:09 2026
+Model Checksum               : 3005811420 3690779368 1389768828 1532447716
+-->
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00051.xsd">
+    <AR-PACKAGES>
+        <AR-PACKAGE>
+            <SHORT-NAME>Components</SHORT-NAME>
+            <ELEMENTS>
+                <COMPOSITION-SW-COMPONENT-TYPE UUID="f80ad1b7-ba51-519c-a025-6f2e8d10fb41">
+                    <SHORT-NAME>bsd</SHORT-NAME>
+                    <PORTS>
+                        <R-PORT-PROTOTYPE UUID="b2957266-4e90-5223-6792-315c535be7bb">
+                            <SHORT-NAME>RPort_RadarRight</SHORT-NAME>
+                            <REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Interfaces/SRI_RadarRaw</REQUIRED-INTERFACE-TREF>
+                        </R-PORT-PROTOTYPE>
+                        <R-PORT-PROTOTYPE UUID="1f166693-e7ab-546d-2418-31b14c7757bc">
+                            <SHORT-NAME>RPort_Gear_Raw</SHORT-NAME>
+                        </R-PORT-PROTOTYPE>
+                        <R-PORT-PROTOTYPE UUID="702dd77d-b915-558f-fc5f-9af27adb9a90">
+                            <SHORT-NAME>RPort_Vehicle_Speed_Raw</SHORT-NAME>
+                        </R-PORT-PROTOTYPE>
+                        <R-PORT-PROTOTYPE UUID="fb3d1720-d4da-5a3d-9937-b024e47daf54">
+                            <SHORT-NAME>RPort_Steering_Raw</SHORT-NAME>
+                        </R-PORT-PROTOTYPE>
+                        <R-PORT-PROTOTYPE UUID="31351ad3-d5da-51f6-3cce-265ee3dbbb76">
+                            <SHORT-NAME>RPort_TurnSignal_Raw</SHORT-NAME>
+                        </R-PORT-PROTOTYPE>
+                        <R-PORT-PROTOTYPE UUID="a436a806-c9f7-5677-8739-cfe331d1547d">
+                            <SHORT-NAME>RPort_RadarLeft</SHORT-NAME>
+                            <REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Interfaces/SRI_RadarRaw</REQUIRED-INTERFACE-TREF>
+                        </R-PORT-PROTOTYPE>
+                        <P-PORT-PROTOTYPE UUID="a4492559-3410-5315-e64a-ef42137aa684">
+                            <SHORT-NAME>PPort_DiagStatus</SHORT-NAME>
+                            <PROVIDED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Interfaces/SRI_DiagStatus</PROVIDED-INTERFACE-TREF>
+                        </P-PORT-PROTOTYPE>
+                        <P-PORT-PROTOTYPE UUID="bc6b2d41-b69d-599a-28cc-9498a2bead45">
+                            <SHORT-NAME>PPort_WarningOutput</SHORT-NAME>
+                            <PROVIDED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Interfaces/SRI_WarningOutput</PROVIDED-INTERFACE-TREF>
+                        </P-PORT-PROTOTYPE>
+                    </PORTS>
+                    <COMPONENTS>
+                        <SW-COMPONENT-PROTOTYPE UUID="ba33a881-2f07-5ad8-17f7-f95ac1c2b074">
+                            <SHORT-NAME>BSD</SHORT-NAME>
+                            <TYPE-TREF DEST="COMPOSITION-SW-COMPONENT-TYPE">/Components/BSD</TYPE-TREF>
+                        </SW-COMPONENT-PROTOTYPE>
+                    </COMPONENTS>
+                    <CONNECTORS>
+                        <DELEGATION-SW-CONNECTOR UUID="265d0d68-7a22-5b9f-4eed-408b1ea3d152">
+                            <SHORT-NAME>BSD_PPort_DiagStatus_PPort_DiagStatus</SHORT-NAME>
+                            <INNER-PORT-IREF>
+                                <P-PORT-IN-COMPOSITION-INSTANCE-REF>
+                                    <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/bsd/BSD</CONTEXT-COMPONENT-REF>
+                                    <TARGET-P-PORT-REF DEST="P-PORT-PROTOTYPE">/Components/BSD/PPort_DiagStatus</TARGET-P-PORT-REF>
+                                </P-PORT-IN-COMPOSITION-INSTANCE-REF>
+                            </INNER-PORT-IREF>
+                            <OUTER-PORT-REF DEST="P-PORT-PROTOTYPE">/Components/bsd/PPort_DiagStatus</OUTER-PORT-REF>
+                        </DELEGATION-SW-CONNECTOR>
+                        <DELEGATION-SW-CONNECTOR UUID="40588a26-bbcc-565d-098b-ba8ee7c7952d">
+                            <SHORT-NAME>BSD_PPort_WarningOutput_PPort_WarningOutput</SHORT-NAME>
+                            <INNER-PORT-IREF>
+                                <P-PORT-IN-COMPOSITION-INSTANCE-REF>
+                                    <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/bsd/BSD</CONTEXT-COMPONENT-REF>
+                                    <TARGET-P-PORT-REF DEST="P-PORT-PROTOTYPE">/Components/BSD/PPort_WarningOutput</TARGET-P-PORT-REF>
+                                </P-PORT-IN-COMPOSITION-INSTANCE-REF>
+                            </INNER-PORT-IREF>
+                            <OUTER-PORT-REF DEST="P-PORT-PROTOTYPE">/Components/bsd/PPort_WarningOutput</OUTER-PORT-REF>
+                        </DELEGATION-SW-CONNECTOR>
+                        <DELEGATION-SW-CONNECTOR UUID="e8ad72dc-0962-5e0c-0e34-6ac22887166f">
+                            <SHORT-NAME>RPort_RadarRight_BSD_RPort_RadarRight</SHORT-NAME>
+                            <INNER-PORT-IREF>
+                                <R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                                    <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/bsd/BSD</CONTEXT-COMPONENT-REF>
+                                    <TARGET-R-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/BSD/RPort_RadarRight</TARGET-R-PORT-REF>
+                                </R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                            </INNER-PORT-IREF>
+                            <OUTER-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/bsd/RPort_RadarRight</OUTER-PORT-REF>
+                        </DELEGATION-SW-CONNECTOR>
+                        <DELEGATION-SW-CONNECTOR UUID="210e9459-3619-5fa8-9258-5207862863ed">
+                            <SHORT-NAME>RPort_Gear_Raw_BSD_RPort_Gear_Raw</SHORT-NAME>
+                            <INNER-PORT-IREF>
+                                <R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                                    <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/bsd/BSD</CONTEXT-COMPONENT-REF>
+                                    <TARGET-R-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/BSD/RPort_Gear_Raw</TARGET-R-PORT-REF>
+                                </R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                            </INNER-PORT-IREF>
+                            <OUTER-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/bsd/RPort_Gear_Raw</OUTER-PORT-REF>
+                        </DELEGATION-SW-CONNECTOR>
+                        <DELEGATION-SW-CONNECTOR UUID="0b55a543-ff31-5e15-eb0e-75c6524339de">
+                            <SHORT-NAME>RPort_Vehicle_Speed_Raw_BSD_RPort_Vehicle_Speed_Raw</SHORT-NAME>
+                            <INNER-PORT-IREF>
+                                <R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                                    <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/bsd/BSD</CONTEXT-COMPONENT-REF>
+                                    <TARGET-R-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/BSD/RPort_Vehicle_Speed_Raw</TARGET-R-PORT-REF>
+                                </R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                            </INNER-PORT-IREF>
+                            <OUTER-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/bsd/RPort_Vehicle_Speed_Raw</OUTER-PORT-REF>
+                        </DELEGATION-SW-CONNECTOR>
+                        <DELEGATION-SW-CONNECTOR UUID="90eb49f3-4c5a-5940-cff3-0bf2d6b67a79">
+                            <SHORT-NAME>RPort_Steering_Raw_BSD_RPort_Steering_Raw</SHORT-NAME>
+                            <INNER-PORT-IREF>
+                                <R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                                    <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/bsd/BSD</CONTEXT-COMPONENT-REF>
+                                    <TARGET-R-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/BSD/RPort_Steering_Raw</TARGET-R-PORT-REF>
+                                </R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                            </INNER-PORT-IREF>
+                            <OUTER-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/bsd/RPort_Steering_Raw</OUTER-PORT-REF>
+                        </DELEGATION-SW-CONNECTOR>
+                        <DELEGATION-SW-CONNECTOR UUID="ea1a0703-ac2c-5062-6fe8-cbf43945b85c">
+                            <SHORT-NAME>RPort_TurnSignal_Raw_BSD_RPort_TurnSignal_Raw</SHORT-NAME>
+                            <INNER-PORT-IREF>
+                                <R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                                    <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/bsd/BSD</CONTEXT-COMPONENT-REF>
+                                    <TARGET-R-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/BSD/RPort_TurnSignal_Raw</TARGET-R-PORT-REF>
+                                </R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                            </INNER-PORT-IREF>
+                            <OUTER-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/bsd/RPort_TurnSignal_Raw</OUTER-PORT-REF>
+                        </DELEGATION-SW-CONNECTOR>
+                        <DELEGATION-SW-CONNECTOR UUID="3d4ace9e-08cc-5eba-2306-b163a2b2a824">
+                            <SHORT-NAME>RPort_RadarLeft_BSD_RPort_RadarLeft</SHORT-NAME>
+                            <INNER-PORT-IREF>
+                                <R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                                    <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/bsd/BSD</CONTEXT-COMPONENT-REF>
+                                    <TARGET-R-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/BSD/RPort_RadarLeft</TARGET-R-PORT-REF>
+                                </R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                            </INNER-PORT-IREF>
+                            <OUTER-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/bsd/RPort_RadarLeft</OUTER-PORT-REF>
+                        </DELEGATION-SW-CONNECTOR>
+                    </CONNECTORS>
+                </COMPOSITION-SW-COMPONENT-TYPE>
+            </ELEMENTS>
+        </AR-PACKAGE>
+    </AR-PACKAGES>
+</AUTOSAR>

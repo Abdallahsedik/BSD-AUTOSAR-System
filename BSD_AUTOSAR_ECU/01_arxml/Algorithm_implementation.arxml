@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 Auto generated XML Component Description for model Algorithm
-Model version                : 1.21
+Model version                : 1.26
 Simulink Coder version       : Simulink Coder 24.1 (R2024a) 19-Nov-2023
-XML source code generated on : Mon Oct 12 14:48:57 2026
-Model Checksum               : 2342244579 2843595120 1406120160 201158746
+XML source code generated on : Fri Dec 25 20:34:36 2026
+Model Checksum               : 2534248995 3371716023 3691385358 2628426554
 -->
 <AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00051.xsd">
     <AR-PACKAGES>
@@ -44,7 +44,7 @@ Model Checksum               : 2342244579 2843595120 1406120160 201158746
                             <RESOURCE-CONSUMPTION>
                                 <SHORT-NAME>RsrcCons_Algorithm</SHORT-NAME>
                             </RESOURCE-CONSUMPTION>
-                            <SW-VERSION>1.21.1</SW-VERSION>
+                            <SW-VERSION>1.26.1</SW-VERSION>
                             <USED-CODE-GENERATOR>Embedded Coder 24.1 (R2024a) 19-Nov-2023</USED-CODE-GENERATOR>
                             <VENDOR-ID>0</VENDOR-ID>
                             <BEHAVIOR-REF DEST="SWC-INTERNAL-BEHAVIOR">/Components/Algorithm/Algorithm_IB</BEHAVIOR-REF>
