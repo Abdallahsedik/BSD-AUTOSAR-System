@@ -31,8 +31,7 @@ The project demonstrates an end-to-end embedded software workflow:
 - **Model-Based Development:** MATLAB/Simulink SWC models with AUTOSAR Blockset 
 - **AUTOSAR Code Generation:** C code generated via Embedded Coder (`autosar.tlc`)
 - **Hand-written RTE & COM Stack:** `Rte.c`/`Rte.h`, `Com`, `PduR`, `CanIf`, `Can` (bxCAN), and custom OSEK-style RTOS (`MyRTOS`)
-- **PC-Based V&V:** Automated SIL testing (`gcc` + `pytest`, 72/72 passing), Defect Log, Requirements Traceability Matrix, static analysis (`cppcheck`), and GitHub Actions CI
-
+- **PC-Based V&V:** Automated SIL testing (`gcc` + `pytest`, 78/78 passing: 72 Component + 6 Integration), Defect Log, Requirements Traceability Matrix, static analysis (`cppcheck`), and GitHub Actions CI
 ### 1.2 Functional Requirements
 
 All system-level and component-level functional requirements (`FR-01` through `FR-15`) are maintained in a single source of truth:
@@ -162,12 +161,12 @@ Because physical radar sensors and target HIL hardware are not available, verifi
 SRS (00_Docs/) ──▶ SIL Testing (gcc + pytest) ──▶ Defect Log & RTM ──▶ Static Analysis (cppcheck) ──▶ GitHub Actions CI
 ```
 
-- **SIL (Software-in-the-Loop):** Generated C code for all 5 SWCs is compiled on host (`gcc -Wall -std=c99`) with RTE stubs and verified against SRS requirements using `pytest` (72/72 passed, HTML reports in `05_Verification/reports/`).
+- **Component SIL (Unit):** Generated C code for all 5 SWCs is compiled on host (`gcc -Wall -std=c99`) with isolated RTE stubs and verified against SRS requirements using `pytest` (72/72 passed).
+- **Component Integration SIL:** All 5 SWCs are linked together with a zero-stub `rte_integration.c` (mocking only BSW `Com`) and executed in a fixed 20 ms cyclic order (`RIN` → `VSG` → `ALG` → `WRN` → `DIA`) across 6 end-to-end scenarios covering startup qualification, warning-to-alert transitions, highway speed suppression scaling, radar timeout fault propagation, 3-cycle recovery, and speed-timeout safety interlock (6/6 passed).
 - **Defect Tracking & Traceability:** 7 defects identified and closed (`DEF-001`..`DEF-007` in [`Defect_Log.md`](BSD_AUTOSAR_ECU/05_Verification/reports/Defect_Log.md)); full FR-to-TC mapping in [`Traceability_Matrix.md`](BSD_AUTOSAR_ECU/00_Docs/Traceability_Matrix.md).
 - **Static Analysis:** `cppcheck --std=c99 --enable=warning,style,performance` runs across all 5 SWCs (0 warnings/errors).
-- **CI/CD:** GitHub Actions (`.github/workflows/ci.yml`) compiles all 5 SWCs, executes all 72 SIL tests, runs `cppcheck`, and uploads HTML reports on every push to `main`.
+- **CI/CD:** GitHub Actions (`.github/workflows/ci.yml`) compiles all 5 Component runners and the Integration runner, executes all 78 SIL tests, runs `cppcheck`, and uploads HTML reports on every push to `main`.
 - **HIL / Physical Bench Testing:** Out of scope (no target ECU/CANoe hardware).
-
 ---
 
 ## 6. Glossary
@@ -227,9 +226,10 @@ SRS (00_Docs/) ──▶ SIL Testing (gcc + pytest) ──▶ Defect Log & RTM �
 │   └── main.c                    # ECU initialization & OS startup
 │
 ├── 📁 05_Verification/           # PC-based V&V (MIL / SIL / Unit / Static Analysis)
-│   ├── sil/                      # Host gcc harness, sil_results.csv & pytest suite
+│   ├── sil/                      # Host gcc harnesses, Component SIL suites (72 tests)
+│   │   └── integration/          # 5-SWC Integration SIL runner & pytest suite (6 tests)
 │   └── reports/                  # pytest HTML reports & cppcheck output
-│
+|
 └── README.md                     # Project overview
 ```
 
@@ -245,11 +245,13 @@ Phase 1 — Core BSD Implementation (Completed)
 ├── ✅ Custom OSEK RTOS (MyRTOS) integration
 └── ✅ Hand-written RTE integration
 
-Phase 2 — Verification & Validation (Completed — SIL + CI)
+Phase 2 — Verification & Validation (Completed — SIL + Integration + CI)
 ├── ✅ System & SWC SRS Baselining (00_Docs/)
-├── ✅ SIL Testing: 72/72 Passed (VSG 26, RIN 13, ALG 14, WRN 9, DIA 10)├── ✅ Defect Log: 7/7 Defects Logged & Closed (DEF-001..DEF-007)
+├── ✅ Component SIL Testing: 72/72 Passed (VSG 26, RIN 13, ALG 14, WRN 9, DIA 10)
+├── ✅ Component Integration SIL: 6/6 Passed (5-SWC chain, zero-stub RTE)
+├── ✅ Defect Log: 7/7 Defects Logged & Closed (DEF-001..DEF-007)
 ├── ✅ Static Analysis: cppcheck (0 warnings / 0 errors)
-├── ✅ GitHub Actions CI (.github/workflows/ci.yml)
+├── ✅ GitHub Actions CI (.github/workflows/ci.yml — 78/78 SIL tests)
 └── 🔲 FR-11 Static Timing Review (MyRTOS / main.c)
 
 Phase 3 — Diagnostics & Future Extensions (Planned)

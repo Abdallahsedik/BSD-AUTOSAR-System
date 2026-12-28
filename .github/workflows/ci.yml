@@ -32,7 +32,7 @@ jobs:
       - name: Create reports directory
         run: mkdir -p 05_Verification/reports
 
-      - name: Compile all 5 SWC SIL runners
+      - name: Compile all 5 SWC Component SIL runners
         run: |
           gcc -Wall -std=c99 \
             -I 04_STM32_Application/App_layer/VehicleSignal_swc \
@@ -79,7 +79,29 @@ jobs:
             05_Verification/sil/sil_runner_dia.c \
             -o 05_Verification/sil/sil_runner_dia.exe
 
-      - name: Run all 72 SIL tests (pytest)
+      - name: Compile Integration SIL runner (5-SWC chain)
+        run: |
+          gcc -Wall -std=c99 \
+            -I 04_STM32_Application/Rte \
+            -I 04_STM32_Application/App_layer \
+            -I 04_STM32_Application/App_layer/RadarInput_swc \
+            -I 04_STM32_Application/App_layer/VehicleSignal_swc \
+            -I 04_STM32_Application/App_layer/Algorithm_swc \
+            -I 04_STM32_Application/App_layer/warning_swc \
+            -I 04_STM32_Application/App_layer/Diagnostic_swc \
+            -I 02_Matlab/bsd/stub \
+            -I 05_Verification/sil/integration \
+            04_STM32_Application/App_layer/RadarInput_swc/RadarInput.c \
+            04_STM32_Application/App_layer/VehicleSignal_swc/VehicleSignals.c \
+            04_STM32_Application/App_layer/Algorithm_swc/Algorithm.c \
+            04_STM32_Application/App_layer/warning_swc/Warning.c \
+            04_STM32_Application/App_layer/Diagnostic_swc/Diagnostic.c \
+            05_Verification/sil/integration/com_stub_integration.c \
+            05_Verification/sil/integration/rte_integration.c \
+            05_Verification/sil/integration/sil_runner_integration.c \
+            -o 05_Verification/sil/integration/sil_runner_integration.exe
+
+      - name: Run all 78 SIL tests (72 Component + 6 Integration)
         run: |
           pytest 05_Verification/sil/ -v \
             --html=05_Verification/reports/ci_sil_report.html \
