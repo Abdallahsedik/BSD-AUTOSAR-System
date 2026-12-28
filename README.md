@@ -28,7 +28,7 @@ This project implements a **Blind Spot Detection (BSD) ECU** following the **AUT
 The project demonstrates an end-to-end embedded software workflow:
 
 - **Requirements Engineering (ASPICE-style):** System and per-SWC SRS documents with requirement IDs and traceability ([`00_Docs/`](BSD_AUTOSAR_ECU/00_Docs/))
-- **Model-Based Development:** MATLAB/Simulink SWC models with AUTOSAR Blockset and `bsd.sldd` Data Dictionary
+- **Model-Based Development:** MATLAB/Simulink SWC models with AUTOSAR Blockset 
 - **AUTOSAR Code Generation:** C code generated via Embedded Coder (`autosar.tlc`)
 - **Hand-written RTE & COM Stack:** `Rte.c`/`Rte.h`, `Com`, `PduR`, `CanIf`, `Can` (bxCAN), and custom OSEK-style RTOS (`MyRTOS`)
 - **PC-Based V&V:** Automated SIL testing (`gcc` + `pytest`, 72/72 passing), Defect Log, Requirements Traceability Matrix, static analysis (`cppcheck`), and GitHub Actions CI
@@ -164,7 +164,7 @@ SRS (00_Docs/) ──▶ SIL Testing (gcc + pytest) ──▶ Defect Log & RTM �
 
 - **SIL (Software-in-the-Loop):** Generated C code for all 5 SWCs is compiled on host (`gcc -Wall -std=c99`) with RTE stubs and verified against SRS requirements using `pytest` (72/72 passed, HTML reports in `05_Verification/reports/`).
 - **Defect Tracking & Traceability:** 7 defects identified and closed (`DEF-001`..`DEF-007` in [`Defect_Log.md`](BSD_AUTOSAR_ECU/05_Verification/reports/Defect_Log.md)); full FR-to-TC mapping in [`Traceability_Matrix.md`](BSD_AUTOSAR_ECU/00_Docs/Traceability_Matrix.md).
-- **Static Analysis:** `cppcheck --std=c99 --enable=warning,style,performance,portability` runs across all 5 SWCs (0 warnings/errors).
+- **Static Analysis:** `cppcheck --std=c99 --enable=warning,style,performance` runs across all 5 SWCs (0 warnings/errors).
 - **CI/CD:** GitHub Actions (`.github/workflows/ci.yml`) compiles all 5 SWCs, executes all 72 SIL tests, runs `cppcheck`, and uploads HTML reports on every push to `main`.
 - **HIL / Physical Bench Testing:** Out of scope (no target ECU/CANoe hardware).
 
@@ -207,8 +207,8 @@ SRS (00_Docs/) ──▶ SIL Testing (gcc + pytest) ──▶ Defect Log & RTM �
 │
 ├── 📁 01_arxml/                   # AUTOSAR XML system & SWC descriptions (.arxml)
 |
-├── 📁 02_Matlab/                 # MATLAB initialization & Data Dictionary
-│   ├── bsd.sldd                  # AUTOSAR Data Types (Bus, Aliases, Enums)
+├── 📁 02_Matlab/                 # MATLAB initialization 
+│   
 │   └── BSD_*_Init.m              # Calibration parameters & configs
 │
 ├── 📁 03_Simulink/               # Simulink SWC Models (.slx)
@@ -227,9 +227,7 @@ SRS (00_Docs/) ──▶ SIL Testing (gcc + pytest) ──▶ Defect Log & RTM �
 │   └── main.c                    # ECU initialization & OS startup
 │
 ├── 📁 05_Verification/           # PC-based V&V (MIL / SIL / Unit / Static Analysis)
-│   ├── mil/                      # MATLAB test scripts & mil_results.csv
 │   ├── sil/                      # Host gcc harness, sil_results.csv & pytest suite
-│   ├── unit/                     # Host unit/integration tests with RTE/MCAL stubs
 │   └── reports/                  # pytest HTML reports & cppcheck output
 │
 └── README.md                     # Project overview
@@ -243,15 +241,13 @@ SRS (00_Docs/) ──▶ SIL Testing (gcc + pytest) ──▶ Defect Log & RTM �
 Phase 1 — Core BSD Implementation (Completed)
 ├── ✅ AUTOSAR SWCs (Simulink + AUTOSAR Blockset)
 ├── ✅ Code generation (autosar.tlc)
-├── ✅ AUTOSAR Data Dictionary (bsd.sldd)
 ├── ✅ Can driver (bxCAN), CanIf, PduR, Com module
 ├── ✅ Custom OSEK RTOS (MyRTOS) integration
 └── ✅ Hand-written RTE integration
 
 Phase 2 — Verification & Validation (Completed — SIL + CI)
 ├── ✅ System & SWC SRS Baselining (00_Docs/)
-├── ✅ SIL Testing: 72/72 Passed (VSG 17, RIN 7, ALG 10, WRN 4, DIA 9)
-├── ✅ Defect Log: 7/7 Defects Logged & Closed (DEF-001..DEF-007)
+├── ✅ SIL Testing: 72/72 Passed (VSG 26, RIN 13, ALG 14, WRN 9, DIA 10)├── ✅ Defect Log: 7/7 Defects Logged & Closed (DEF-001..DEF-007)
 ├── ✅ Static Analysis: cppcheck (0 warnings / 0 errors)
 ├── ✅ GitHub Actions CI (.github/workflows/ci.yml)
 └── 🔲 FR-11 Static Timing Review (MyRTOS / main.c)
@@ -271,4 +267,4 @@ AUTOSAR Classic | Model-Based Development | MIL/SIL Testing
 
 ---
 
-*Built with MATLAB R2024a + STM32CubeIDE + Python (`pytest`) | AUTOSAR Classic 4.x | MISRA-C:2012*
+*Built with MATLAB R2024a + STM32CubeIDE + Python (`pytest`) | AUTOSAR Classic 4.x *

@@ -1,7 +1,7 @@
 # Requirements Traceability Matrix (RTM) — BSD ECU
 
 **Project:** 00_PRJ-002 (Blind Spot Detection)  
-**Parent SRS:** `README_00_System.md` (v1.2)  
+**Parent SRS:** `README_00_System.md` (v1.1)  
 **Last Updated:** 2026-12-28  
 
 ---
@@ -46,3 +46,18 @@
 - **Total System Functional Requirements:** 15 (`FR-01` .. `FR-15`)
 - **SIL Verified:** 14 / 15 (`FR-11` pending static code review of `MyRTOS` / `main.c`)
 - **Defects Logged & Closed:** 7 / 7 (`DEF-001` .. `DEF-007`) — see [Defect_Log.md](../05_Verification/reports/Defect_Log.md)
+
+---
+
+## 4. Pending / Non-SIL Requirements (Known Gaps)
+
+| SWC Req | SWC | Status | Notes |
+| --- | --- | --- | --- |
+| `ALG-FR-01` | `BSD_Algorithm_SWC` | Pending | Not yet mapped to a SIL test case |
+| `ALG-FR-11` | `BSD_Algorithm_SWC` | Pending | Not yet mapped to a SIL test case |
+| `RIN-FR-11` | `BSD_RadarInput_SWC` | Pending | Not yet mapped to a SIL test case |
+| `RIN-FR-13` | `BSD_RadarInput_SWC` | Pending | Not yet mapped to a SIL test case |
+| `VSG-FR-18` | `BSD_VehicleSignals_SWC` | Pending | Not yet mapped to a SIL test case |
+| `VSG-FR-20` | `BSD_VehicleSignals_SWC` | Pending | Not yet mapped to a SIL test case |
+| `WRN-FR-09` | `BSD_Warning_SWC` | Pending | Not yet mapped to a SIL test case |
+| `DIA-FR-09` | `BSD_Diagnostic_SWC` | Pending | Not yet mapped to a SIL test case |
