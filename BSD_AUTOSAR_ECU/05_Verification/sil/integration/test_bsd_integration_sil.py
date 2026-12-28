@@ -168,3 +168,41 @@ def test_int_tc06_speed_timeout_forces_all_clear_and_diag_fail():
     assert fault["d_spd"] == DIAG_FAILED
     assert fault["d_rl"] == DIAG_PASSED
     assert fault["d_rr"] == DIAG_PASSED
+
+def test_int_tc07_opposite_turn_signal_does_not_escalate_to_alert():
+    """
+    ISTQB Technique: Decision Table / Equivalence Partitioning (Cross-Side Safety)
+    Closes same-side coverage gap:
+      - Left target (2.00 m) + Right turn signal  -> Left stays WARNING, Right stays CLEAR
+      - Right target (2.00 m) + Left turn signal  -> Right stays WARNING, Left stays CLEAR
+      - Both targets in WARNING + Left turn       -> Left ALERT, Right WARNING
+      - Both targets in WARNING + Right turn      -> Right ALERT, Left WARNING
+    """
+    cycles = warm_up(3) + [
+        {"dist_l": 200, "dist_r": 400, "turn_raw": 2},  # out[3]: Left obj + Right turn
+        {"dist_l": 400, "dist_r": 200, "turn_raw": 1},  # out[4]: Right obj + Left turn
+        {"dist_l": 200, "dist_r": 200, "turn_raw": 0},  # out[5]: Both enter WARNING
+        {"dist_l": 200, "dist_r": 200, "turn_raw": 1},  # out[6]: Both obj + Left turn
+        {"dist_l": 200, "dist_r": 200, "turn_raw": 2},  # out[7]: Both obj + Right turn
+    ]
+    out = run_cycles(cycles)
+
+    # Case 1: Left target + Right indicator -> no escalation to ALERT
+    assert (out[3]["warn_l"], out[3]["led_l"]) == (BSD_WARNING, LED_ON)
+    assert (out[3]["warn_r"], out[3]["led_r"]) == (BSD_CLEAR, LED_OFF)
+
+    # Case 2: Right target + Left indicator -> no escalation to ALERT
+    assert (out[4]["warn_r"], out[4]["led_r"]) == (BSD_WARNING, LED_ON)
+    assert (out[4]["warn_l"], out[4]["led_l"]) == (BSD_CLEAR, LED_OFF)
+
+    # Case 3: Establish WARNING on both sides first
+    assert (out[5]["warn_l"], out[5]["led_l"]) == (BSD_WARNING, LED_ON)
+    assert (out[5]["warn_r"], out[5]["led_r"]) == (BSD_WARNING, LED_ON)
+
+    # Case 4: Both targets + Left indicator -> ONLY Left escalates
+    assert (out[6]["warn_l"], out[6]["led_l"]) == (BSD_ALERT, LED_ON)
+    assert (out[6]["warn_r"], out[6]["led_r"]) == (BSD_WARNING, LED_ON)
+
+    # Case 5: Both targets + Right indicator -> ONLY Right escalates
+    assert (out[7]["warn_l"], out[7]["led_l"]) == (BSD_WARNING, LED_ON)
+    assert (out[7]["warn_r"], out[7]["led_r"]) == (BSD_ALERT, LED_ON)

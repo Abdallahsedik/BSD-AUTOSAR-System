@@ -133,20 +133,26 @@ def test_alg_tc06_alert_to_clear_when_distance_reaches_3m():
     assert rows[2]["state_l"] == BSD_CLEAR
 
 
-def test_alg_tc10_cross_side_turn_signal_stays_warning():
+@pytest.mark.parametrize(
+    "dist_l, dist_r, turn_sig, exp_l, exp_r",
+    [
+        (5.0, 2.0, TURN_LEFT,  BSD_CLEAR,   BSD_WARNING),  # Right obj + Left turn
+        (2.0, 5.0, TURN_RIGHT, BSD_WARNING, BSD_CLEAR),    # Left obj  + Right turn
+    ],
+)
+def test_alg_tc10_cross_side_turn_signal_stays_warning(dist_l, dist_r, turn_sig, exp_l, exp_r):
     """ALG-TC-10 | Technique: State Transition (Negative) | Trace: ALG-FR-02, ALG-FR-06.
 
-    Verify cross-side turn signal independence: with an object on the right (2.0 m),
-    activating TURN_LEFT keeps the right side in BSD_WARNING (must not escalate to
-    BSD_ALERT) while the left side remains BSD_CLEAR.
+    Verify cross-side turn signal independence in both directions:
+    activating the opposite turn signal keeps the active side in BSD_WARNING
+    (must not escalate to BSD_ALERT) while the clear side remains BSD_CLEAR.
     """
     rows = run_steps(
-        (5.0, RADAR_OK, 2.0, RADAR_OK, 50.0, SIGNAL_OK, TURN_OFF, SIGNAL_OK),
-        (5.0, RADAR_OK, 2.0, RADAR_OK, 50.0, SIGNAL_OK, TURN_LEFT, SIGNAL_OK),
+        (dist_l, RADAR_OK, dist_r, RADAR_OK, 50.0, SIGNAL_OK, TURN_OFF, SIGNAL_OK),
+        (dist_l, RADAR_OK, dist_r, RADAR_OK, 50.0, SIGNAL_OK, turn_sig, SIGNAL_OK),
     )
-    assert rows[0]["state_l"] == BSD_CLEAR and rows[0]["state_r"] == BSD_WARNING
-    assert rows[1]["state_l"] == BSD_CLEAR and rows[1]["state_r"] == BSD_WARNING
-
+    assert rows[0]["state_l"] == exp_l and rows[0]["state_r"] == exp_r
+    assert rows[1]["state_l"] == exp_l and rows[1]["state_r"] == exp_r
 # ==============================================================================
 # 3. Fault Injection / Fail-Safe Testing
 # ==============================================================================

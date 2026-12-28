@@ -101,7 +101,7 @@ jobs:
             05_Verification/sil/integration/sil_runner_integration.c \
             -o 05_Verification/sil/integration/sil_runner_integration.exe
 
-      - name: Run all 78 SIL tests (72 Component + 6 Integration)
+      - name: Run all 80 SIL tests (73 Component + 7 Integration)
         run: |
           pytest 05_Verification/sil/ -v \
             --html=05_Verification/reports/ci_sil_report.html \
