@@ -31,7 +31,7 @@ The project demonstrates an end-to-end embedded software workflow:
 - **Model-Based Development:** MATLAB/Simulink SWC models with AUTOSAR Blockset and `bsd.sldd` Data Dictionary
 - **AUTOSAR Code Generation:** C code generated via Embedded Coder (`autosar.tlc`)
 - **Hand-written RTE & COM Stack:** `Rte.c`/`Rte.h`, `Com`, `PduR`, `CanIf`, `Can` (bxCAN), and custom OSEK-style RTOS (`MyRTOS`)
-- **PC-Based V&V:** Automated SIL testing (`gcc` + `pytest`, 47/47 passing), Defect Log, Requirements Traceability Matrix, static analysis (`cppcheck`), and GitHub Actions CI
+- **PC-Based V&V:** Automated SIL testing (`gcc` + `pytest`, 72/72 passing), Defect Log, Requirements Traceability Matrix, static analysis (`cppcheck`), and GitHub Actions CI
 
 ### 1.2 Functional Requirements
 
@@ -162,10 +162,10 @@ Because physical radar sensors and target HIL hardware are not available, verifi
 SRS (00_Docs/) ──▶ SIL Testing (gcc + pytest) ──▶ Defect Log & RTM ──▶ Static Analysis (cppcheck) ──▶ GitHub Actions CI
 ```
 
-- **SIL (Software-in-the-Loop):** Generated C code for all 5 SWCs is compiled on host (`gcc -Wall -std=c99`) with RTE stubs and verified against SRS requirements using `pytest` (47/47 passed, HTML reports in `05_Verification/reports/`).
+- **SIL (Software-in-the-Loop):** Generated C code for all 5 SWCs is compiled on host (`gcc -Wall -std=c99`) with RTE stubs and verified against SRS requirements using `pytest` (72/72 passed, HTML reports in `05_Verification/reports/`).
 - **Defect Tracking & Traceability:** 7 defects identified and closed (`DEF-001`..`DEF-007` in [`Defect_Log.md`](BSD_AUTOSAR_ECU/05_Verification/reports/Defect_Log.md)); full FR-to-TC mapping in [`Traceability_Matrix.md`](BSD_AUTOSAR_ECU/00_Docs/Traceability_Matrix.md).
 - **Static Analysis:** `cppcheck --std=c99 --enable=warning,style,performance,portability` runs across all 5 SWCs (0 warnings/errors).
-- **CI/CD:** GitHub Actions (`.github/workflows/ci.yml`) compiles all 5 SWCs, executes all 47 SIL tests, runs `cppcheck`, and uploads HTML reports on every push to `main`.
+- **CI/CD:** GitHub Actions (`.github/workflows/ci.yml`) compiles all 5 SWCs, executes all 72 SIL tests, runs `cppcheck`, and uploads HTML reports on every push to `main`.
 - **HIL / Physical Bench Testing:** Out of scope (no target ECU/CANoe hardware).
 
 ---
@@ -250,7 +250,7 @@ Phase 1 — Core BSD Implementation (Completed)
 
 Phase 2 — Verification & Validation (Completed — SIL + CI)
 ├── ✅ System & SWC SRS Baselining (00_Docs/)
-├── ✅ SIL Testing: 47/47 Passed (VSG 17, RIN 7, ALG 10, WRN 4, DIA 9)
+├── ✅ SIL Testing: 72/72 Passed (VSG 17, RIN 7, ALG 10, WRN 4, DIA 9)
 ├── ✅ Defect Log: 7/7 Defects Logged & Closed (DEF-001..DEF-007)
 ├── ✅ Static Analysis: cppcheck (0 warnings / 0 errors)
 ├── ✅ GitHub Actions CI (.github/workflows/ci.yml)

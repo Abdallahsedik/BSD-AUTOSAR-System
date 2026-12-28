@@ -79,7 +79,7 @@ jobs:
             05_Verification/sil/sil_runner_dia.c \
             -o 05_Verification/sil/sil_runner_dia.exe
 
-      - name: Run all 47 SIL tests (pytest)
+      - name: Run all 72 SIL tests (pytest)
         run: |
           pytest 05_Verification/sil/ -v \
             --html=05_Verification/reports/ci_sil_report.html \

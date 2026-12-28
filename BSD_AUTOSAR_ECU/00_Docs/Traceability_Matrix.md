@@ -1,8 +1,8 @@
 # Requirements Traceability Matrix (RTM) — BSD ECU
 
 **Project:** 00_PRJ-002 (Blind Spot Detection)  
-**Parent SRS:** `README_00_System.md` (v1.1)  
-**Last Updated:** 2026-12-25  
+**Parent SRS:** `README_00_System.md` (v1.2)  
+**Last Updated:** 2026-12-28  
 
 ---
 
@@ -10,21 +10,21 @@
 
 | System Req | SWC Req | SWC / Module | Test Case ID(s) | Test Level | Report | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| **FR-01** | `RIN-FR-07`, `ALG-FR-04` | `BSD_RadarInput_SWC`, `BSD_Algorithm_SWC` | `rin_tc01`, `rin_tc07`, `alg_tc01`, `alg_tc02` | SIL | `rin_sil_report.html`, `alg_sil_report.html` | **PASS (SIL)** |
-| **FR-02** | `ALG-FR-04` | `BSD_Algorithm_SWC` (`RE_Algorithm_Run`) | `alg_tc02` | SIL | `alg_sil_report.html` | **PASS (SIL)** |
-| **FR-03** | `ALG-FR-06`, `VSG-FR-10` | `BSD_Algorithm_SWC`, `BSD_VehicleSignals_SWC` | `alg_tc03`, `vsg_tc03` | SIL | `alg_sil_report.html`, `vsg_sil_report.html` | **PASS (SIL)** |
-| **FR-04** | `ALG-FR-05` | `BSD_Algorithm_SWC` (`RE_Algorithm_Run`) | `alg_tc01`, `alg_tc05` | SIL | `alg_sil_report.html` | **PASS (SIL)** |
-| **FR-05** | `WRN-FR-03..WRN-FR-06` | `BSD_Warning_SWC` (`Warning_Step`) | `wrn_tc01..wrn_tc04` | SIL | `wrn_sil_report.html` | **PASS (SIL)** |
-| **FR-06** | `RIN-FR-01..RIN-FR-06` | `BSD_RadarInput_SWC`, `Com` | `rin_tc02..rin_tc06` | SIL | `rin_sil_report.html` | **PASS (SIL)** |
-| **FR-07** | `VSG-FR-01`, `VSG-FR-06`, `VSG-FR-07` | `BSD_VehicleSignals_SWC` (`RE_VehicleSignals_Run`) | `vsg_tc01`, `vsg_tc02`, `vsg_tc09` | SIL | `vsg_sil_report.html` | **PASS (SIL)** |
-| **FR-08** | `VSG-FR-02`, `VSG-FR-10`, `VSG-FR-11` | `BSD_VehicleSignals_SWC` (`RE_VehicleSignals_Run`) | `vsg_tc03`, `vsg_tc04` | SIL | `vsg_sil_report.html` | **PASS (SIL)** |
-| **FR-09** | `WRN-FR-02` | `BSD_Warning_SWC`, `Com` (`0x300`) | `wrn_tc01`, `wrn_tc03` | SIL | `wrn_sil_report.html` | **PASS (SIL)** |
-| **FR-10** | `WRN-FR-03..WRN-FR-06` | `BSD_Warning_SWC`, `Com` (`0x301`) | `wrn_tc02`, `wrn_tc04` | SIL | `wrn_sil_report.html` | **PASS (SIL)** |
+| **FR-01** | `RIN-FR-07`, `RIN-FR-08`, `ALG-FR-04` | `BSD_RadarInput_SWC`, `BSD_Algorithm_SWC` | `rin_tc01`, `rin_tc02`, `rin_tc05`, `alg_tc01`, `alg_tc02` | SIL | `rin_sil_report.html`, `alg_sil_report.html` | **PASS (SIL)** |
+| **FR-02** | `ALG-FR-02`, `ALG-FR-04` | `BSD_Algorithm_SWC` (`RE_Algorithm_Run`) | `alg_tc01`, `alg_tc02` | SIL | `alg_sil_report.html` | **PASS (SIL)** |
+| **FR-03** | `ALG-FR-06`, `ALG-FR-07`, `VSG-FR-10` | `BSD_Algorithm_SWC`, `BSD_VehicleSignals_SWC` | `alg_tc03`, `alg_tc04`, `alg_tc05`, `alg_tc10`, `vsg_tc03` | SIL | `alg_sil_report.html`, `vsg_sil_report.html` | **PASS (SIL)** |
+| **FR-04** | `ALG-FR-05` | `BSD_Algorithm_SWC` (`RE_Algorithm_Run`) | `alg_tc01`, `alg_tc06` | SIL | `alg_sil_report.html` | **PASS (SIL)** |
+| **FR-05** | `WRN-FR-01`, `WRN-FR-03..WRN-FR-07` | `BSD_Warning_SWC` (`Warning_Step`) | `wrn_tc01..wrn_tc09` | SIL | `wrn_sil_report.html` | **PASS (SIL)** |
+| **FR-06** | `RIN-FR-01..RIN-FR-10` | `BSD_RadarInput_SWC`, `Com` | `rin_tc01..rin_tc07` | SIL | `rin_sil_report.html` | **PASS (SIL)** |
+| **FR-07** | `VSG-FR-01`, `VSG-FR-05..VSG-FR-07`, `VSG-FR-14..VSG-FR-17` | `BSD_VehicleSignals_SWC` (`RE_VehicleSignals_Run`) | `vsg_tc01`, `vsg_tc07..vsg_tc10` | SIL | `vsg_sil_report.html` | **PASS (SIL)** |
+| **FR-08** | `VSG-FR-02`, `VSG-FR-10`, `VSG-FR-11`, `VSG-FR-14`, `VSG-FR-15` | `BSD_VehicleSignals_SWC` (`RE_VehicleSignals_Run`) | `vsg_tc03`, `vsg_tc04`, `vsg_tc08` | SIL | `vsg_sil_report.html` | **PASS (SIL)** |
+| **FR-09** | `WRN-FR-01`, `WRN-FR-02`, `WRN-FR-07` | `BSD_Warning_SWC`, `Com` (`0x300`) | `wrn_tc01..wrn_tc09` | SIL | `wrn_sil_report.html` | **PASS (SIL)** |
+| **FR-10** | `WRN-FR-03..WRN-FR-07` | `BSD_Warning_SWC`, `Com` (`0x301`) | `wrn_tc01..wrn_tc09` | SIL | `wrn_sil_report.html` | **PASS (SIL)** |
 | **FR-11** | `ALG-FR-10`, `RIN-FR-12`, `VSG-FR-19`, `WRN-FR-08`, `DIA-FR-08` | `MyRTOS` / `main.c` | Code Review (20 ms task period) | Static Review | — | Not Run |
-| **FR-12** | `VSG-FR-03`, `VSG-FR-12`, `VSG-FR-13` | `BSD_VehicleSignals_SWC` | `vsg_tc05`, `vsg_tc06` | SIL | `vsg_sil_report.html` | **PASS (SIL)** |
-| **FR-13** | `VSG-FR-04`, `VSG-FR-08`, `VSG-FR-09` | `BSD_VehicleSignals_SWC` | `vsg_tc07`, `vsg_tc08` | SIL | `vsg_sil_report.html` | **PASS (SIL)** |
-| **FR-14** | `ALG-FR-08`, `ALG-FR-09` | `BSD_Algorithm_SWC` | `alg_tc06`, `alg_tc07` | SIL | `alg_sil_report.html` | **PASS (SIL)** |
-| **FR-15** | `DIA-FR-01..DIA-FR-07`, `ALG-FR-03`, `ALG-FR-12` | `BSD_Diagnostic_SWC`, `BSD_Algorithm_SWC` | `dia_tc01..dia_tc05`, `alg_tc08`, `alg_tc09` | SIL | `dia_sil_report.html`, `alg_sil_report.html` | **PASS (SIL)** |
+| **FR-12** | `VSG-FR-03`, `VSG-FR-12`, `VSG-FR-13`, `VSG-FR-14`, `VSG-FR-15` | `BSD_VehicleSignals_SWC` | `vsg_tc05`, `vsg_tc06`, `vsg_tc08` | SIL | `vsg_sil_report.html` | **PASS (SIL)** |
+| **FR-13** | `VSG-FR-04`, `VSG-FR-08`, `VSG-FR-09`, `VSG-FR-14` | `BSD_VehicleSignals_SWC` | `vsg_tc02`, `vsg_tc08` | SIL | `vsg_sil_report.html` | **PASS (SIL)** |
+| **FR-14** | `ALG-FR-08`, `ALG-FR-09` | `BSD_Algorithm_SWC` | `alg_tc02`, `alg_tc07` | SIL | `alg_sil_report.html` | **PASS (SIL)** |
+| **FR-15** | `DIA-FR-01..DIA-FR-07`, `ALG-FR-03`, `ALG-FR-12` | `BSD_Diagnostic_SWC`, `BSD_Algorithm_SWC` | `dia_tc01..dia_tc06`, `alg_tc08`, `alg_tc09` | SIL | `dia_sil_report.html`, `alg_sil_report.html` | **PASS (SIL)** |
 
 ---
 
@@ -32,12 +32,12 @@
 
 | SWC | Suite | Passed | Failed | Skipped | Report |
 | --- | --- | --- | --- | --- | --- |
-| `BSD_VehicleSignals_SWC` | `test_vsg_sil.py` | 17 | 0 | 0 | `05_Verification/reports/vsg_sil_report.html` |
-| `BSD_RadarInput_SWC` | `test_rin_sil.py` | 7 | 0 | 0 | `05_Verification/reports/rin_sil_report.html` |
-| `BSD_Algorithm_SWC` | `test_alg_sil.py` | 10 | 0 | 0 | `05_Verification/reports/alg_sil_report.html` |
-| `BSD_Warning_SWC` | `test_wrn_sil.py` | 4 | 0 | 0 | `05_Verification/reports/wrn_sil_report.html` |
-| `BSD_Diagnostic_SWC` | `test_dia_sil.py` | 9 | 0 | 0 | `05_Verification/reports/dia_sil_report.html` |
-| **Total** | **5 suites** | **47** | **0** | **0** | — |
+| `BSD_VehicleSignals_SWC` | `test_vsg_sil.py` | 26 | 0 | 0 | `05_Verification/reports/vsg_sil_report.html` |
+| `BSD_RadarInput_SWC` | `test_rin_sil.py` | 13 | 0 | 0 | `05_Verification/reports/rin_sil_report.html` |
+| `BSD_Algorithm_SWC` | `test_alg_sil.py` | 14 | 0 | 0 | `05_Verification/reports/alg_sil_report.html` |
+| `BSD_Warning_SWC` | `test_wrn_sil.py` | 9 | 0 | 0 | `05_Verification/reports/wrn_sil_report.html` |
+| `BSD_Diagnostic_SWC` | `test_dia_sil.py` | 10 | 0 | 0 | `05_Verification/reports/dia_sil_report.html` |
+| **Total** | **5 suites** | **72** | **0** | **0** | — |
 
 ---
 
