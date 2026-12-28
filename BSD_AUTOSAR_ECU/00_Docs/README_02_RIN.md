@@ -186,18 +186,15 @@ Underlying type `uint8`. Boolean types shall not be used.
 
 **Global Preconditions:** Step size = `20 ms`, parameters per Section 5.3.
 
-| Test ID | Scenario | Step | Left In (`Dist, St`) | Right In (`Dist, St`) | Expected Left (`Dist, St`) | Expected Right (`Dist, St`) | Traceability |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| MIL-RIN-01 | Startup initialization & 3-cycle qualification | 1–2 | `100, 0x00` | `150, 0x00` | `10.0, RADAR_FAIL` | `10.0, RADAR_FAIL` | RIN-FR-09 |
-| | | 3 | `100, 0x00` | `150, 0x00` | `1.0, RADAR_OK` | `1.5, RADAR_OK` | RIN-FR-06, RIN-FR-07 |
-| MIL-RIN-02 | Lower out-of-bounds (`< 50`) | Pre: OK (3 steps) -> Fail | `49, 0x00` | `100, 0x00` | `10.0, RADAR_FAIL` | `1.0, RADAR_OK` | RIN-FR-03, RIN-FR-05, RIN-FR-08 |
-| MIL-RIN-03 | Upper out-of-bounds (`> 500`) | Pre: OK -> Fail | `501, 0x00` | `100, 0x00` | `10.0, RADAR_FAIL` | `1.0, RADAR_OK` | RIN-FR-05, RIN-FR-08 |
-| MIL-RIN-04 | Invalid sensor status (`!= 0x00`) | Pre: OK -> Fail | `100, 0x01` | `100, 0x00` | `10.0, RADAR_FAIL` | `1.0, RADAR_OK` | RIN-FR-04, RIN-FR-08 |
-| MIL-RIN-05 | Fault recovery (3 valid samples) | Fail -> Valid x2 | `200, 0x00` | `200, 0x00` | `10.0, RADAR_FAIL` | `10.0, RADAR_FAIL` | RIN-FR-06 |
-| | | Valid x3 | `200, 0x00` | `200, 0x00` | `2.0, RADAR_OK` | `2.0, RADAR_OK` | RIN-FR-06 |
-| MIL-RIN-06 | Interrupted recovery resets counter | Valid x2 -> `501, 0x00` -> Valid x3 | `200, 0x00` (at +3) | `200, 0x00` (at +3) | `2.0, RADAR_OK` (only at +3) | `2.0, RADAR_OK` (only at +3) | RIN-FR-10 |
-| MIL-RIN-07 | Boundary values (`50` and `500`) | Min (3 steps) / Max | `50, 0x00` / `500, 0x00` | `100, 0x00` | `0.5, RADAR_OK` / `5.0, RADAR_OK` | `1.0, RADAR_OK` | RIN-FR-05, RIN-FR-07 |
-
+| Test ID | ISTQB Technique | Scenario | Expected Result | Traceability |
+| --- | --- | --- | --- | --- |
+| RIN-TC-01 | State Transition (Startup) | Valid inputs `(100, 0x00)` / `(150, 0x00)` for startup cycles 1–3 | Cycles 1–2: both `10.0 m, RADAR_FAIL`; Cycle 3: Left `1.0 m, RADAR_OK`, Right `1.5 m, RADAR_OK` | RIN-FR-06, RIN-FR-07, RIN-FR-09 |
+| RIN-TC-02 | 3-Value BVA | Left `Distance_Raw` = `49`, `50`, `51`, `499`, `500`, `501` (Right = `100, 0x00`) | `50..500` → `RADAR_OK` (`0.50`, `0.51`, `4.99`, `5.00 m`); `49`, `501` → `RADAR_FAIL` (`10.0 m`); Right stays `1.0 m, RADAR_OK` | RIN-FR-03, RIN-FR-05, RIN-FR-07, RIN-FR-08 |
+| RIN-TC-03 | Fault Injection / Negative | Left `Status_Raw` = `0x01` & `0xFF` after valid startup | Left → `10.0 m, RADAR_FAIL`; Right stays `1.0 m, RADAR_OK` | RIN-FR-03, RIN-FR-04, RIN-FR-08 |
+| RIN-TC-04 | Fault Injection | Left `Distance_Raw` = `0xFFFF` (`65535`, timeout) after valid startup | Left → `10.0 m, RADAR_FAIL`; Right stays `1.0 m, RADAR_OK` | RIN-FR-05, RIN-FR-08 |
+| RIN-TC-05 | State Transition (Recovery) | Fault (`49, 0x00`) followed by 3 valid samples (`200, 0x00`) | Valid ×2: still `RADAR_FAIL`; Valid ×3: both `2.0 m, RADAR_OK` | RIN-FR-06, RIN-FR-07 |
+| RIN-TC-06 | State Transition (Reset) | Valid ×2 → Invalid (`501, 0x00`) → Valid ×3 | Resets counter on invalid; remains `RADAR_FAIL` on cycle 5, becomes `2.0 m, RADAR_OK` on cycle 6 | RIN-FR-06, RIN-FR-10 |
+| RIN-TC-07 | Fault Injection & Independence | After valid startup, fault Right (`501, 0x01`) while Left stays (`100, 0x00`) | Right → `10.0 m, RADAR_FAIL`; Left stays `1.0 m, RADAR_OK` | RIN-FR-03, RIN-FR-04, RIN-FR-08 |
 ---
 
 ## 10. Assumptions and Constraints

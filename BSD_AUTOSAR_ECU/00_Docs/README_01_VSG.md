@@ -244,3 +244,46 @@ A signal status is `SIGNAL_OK` only when its recovery counter reaches `VSG_RECOV
 | `RPort_TurnSignal_Raw` | Receiver | `SRI_TurnSignalRaw` | Implicit receive |
 | `RPort_Gear_Raw` | Receiver | `SRI_GearRaw` | Implicit receive |
 | `RPort_Steering_Raw`
+| `RPort_Steering_Raw` | Receiver | `SRI_SteeringRaw` | Implicit receive |
+| `PPort_VehicleData` | Sender | `SRI_VehicleData` | Implicit send |
+---
+
+
+## 8. Traceability Matrix
+
+| SWC Requirement | Parent Requirement | Verification Method |
+| --- | --- | --- |
+| VSG-FR-01, VSG-FR-02, VSG-FR-03, VSG-FR-04, VSG-FR-18 | FR-01, FR-03 | MIL, SIL |
+| VSG-FR-05 | FR-15 | SIL (Fault Injection) |
+| VSG-FR-06, VSG-FR-07 | FR-04, FR-14 | MIL, SIL (3-Value BVA) |
+| VSG-FR-08, VSG-FR-09 | FR-01 | MIL, SIL (3-Value BVA) |
+| VSG-FR-10, VSG-FR-11 | FR-03, FR-15 | MIL, SIL (EP / Negative) |
+| VSG-FR-12, VSG-FR-13 | FR-01, FR-15 | MIL, SIL (EP / Negative) |
+| VSG-FR-14, VSG-FR-15 | FR-15 | SIL (Fault Injection) |
+| VSG-FR-16, VSG-FR-17 | FR-15 | SIL (State Transition) |
+| VSG-FR-19, VSG-FR-20, VSG-NFR-01..06 | FR-11, NFR-01, NFR-04 | `cppcheck` / Code Review |
+
+---
+## 9. Verification Plan
+
+| Test ID | ISTQB Technique | Scenario | Expected Result | Traceability |
+| --- | --- | --- | --- | --- |
+| VSG-TC-01 | 3-Value BVA | `Vehicle_Speed_Raw` = `0`, `1`, `29999`, `30000`, `30001` | `0..30000` → `SIGNAL_OK` (`0.0`, `0.01`, `299.99`, `300.0 km/h`) after 3 cycles; `30001` → `SIGNAL_FAIL` (`0.0 km/h`) | VSG-FR-06, VSG-FR-07, VSG-FR-14 |
+| VSG-TC-02 | 3-Value BVA | `Raw_steering` = `-9001`, `-9000`, `-8999`, `8999`, `9000`, `9001` | `-9000..9000` → `SIGNAL_OK` (`-900.0`, `-899.9`, `899.9`, `900.0 deg`) after 3 cycles; `-9001`, `9001` → `SIGNAL_FAIL` (`0.0 deg`) | VSG-FR-08, VSG-FR-09, VSG-FR-14 |
+| VSG-TC-03 | Equivalence Partitioning | `Raw_turn_sig` = `0`, `1`, `2` (3 consecutive cycles) | `SIGNAL_OK` with `TURN_OFF`, `TURN_LEFT`, `TURN_RIGHT` | VSG-FR-10 |
+| VSG-TC-04 | Negative / Fault Injection | `Raw_turn_sig` = `3` (undefined) & `0xFF` (timeout) after valid startup | `SIGNAL_FAIL` with fail-safe output `TURN_OFF` | VSG-FR-11, VSG-FR-14, VSG-FR-15 |
+| VSG-TC-05 | Equivalence Partitioning | `Gear_Raw` = `0`, `1`, `2`, `3` (3 consecutive cycles) | `SIGNAL_OK` with `GEAR_PARK`, `GEAR_REVERSE`, `GEAR_NEUTRAL`, `GEAR_DRIVE` | VSG-FR-12 |
+| VSG-TC-06 | Negative / Fault Injection | `Gear_Raw` = `4` (undefined) & `0xFF` (timeout) after valid startup | `SIGNAL_FAIL` with fail-safe output `GEAR_PARK` | VSG-FR-13, VSG-FR-14, VSG-FR-15 |
+| VSG-TC-07 | Fault Injection | `Vehicle_Speed_Raw` = `0xFFFF` (`65535`, timeout) after valid startup | `SIGNAL_FAIL` with fail-safe output `0.0 km/h` | VSG-FR-07, VSG-FR-14, VSG-FR-15 |
+| VSG-TC-08 | State Transition (Startup) | Valid inputs for startup cycles 1 and 2 (`< VSG_RECOVERY_CNT`) | All 4 statuses remain `SIGNAL_FAIL` with fail-safe outputs | VSG-FR-14, VSG-FR-16 |
+| VSG-TC-09 | State Transition (Reset) | 2 valid speed samples → 1 invalid (`40000`) → 3 valid samples | Remains `SIGNAL_FAIL` on cycle 5; becomes `SIGNAL_OK` on cycle 6 | VSG-FR-16, VSG-FR-17 |
+| VSG-TC-10 | Fault Injection | After valid startup, inject `Vehicle_Speed_Raw = 40000` | `Speed_Status = SIGNAL_FAIL`; steering, turn signal, and gear stay `SIGNAL_OK` | VSG-FR-05 |
+---
+
+## 10. Revision History
+
+| Version | Date | Author | Description |
+| --- | --- | --- | --- |
+| 1.0 | 2026-10-07 | Abdallah Mohamed Sedik | Initial release |
+| 1.1 | 2026-12-25 | Abdallah Mohamed Sedik | Baseline alignment with generated C code and recovery counter |
+| 1.2 | 2026-12-28 | Abdallah Mohamed Sedik | Completed Traceability Matrix and Verification Plan with 3-value BVA, Com timeout values (`0xFF`, `0xFFFF`), and ISTQB techniques (`VSG-TC-01`..`VSG-TC-10`) |

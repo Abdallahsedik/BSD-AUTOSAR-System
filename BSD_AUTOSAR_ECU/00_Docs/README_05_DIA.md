@@ -144,6 +144,7 @@ Out of scope:
 | DIA-TC-03 | Each of the remaining 5 signals fails independently | Corresponding event = `DIAG_EVT_FAILED`, others unaffected | DIA-FR-03, DIA-FR-06 |
 | DIA-TC-04 | Failed signal returns to OK | Counter resets to `0`, event returns to `DIAG_EVT_PASSED` | DIA-FR-05, DIA-FR-07 |
 | DIA-TC-05 | Signal stays failed for 300+ consecutive cycles | Counter saturates at `DIAG_DEBOUNCE_CNT` (no `uint8` overflow); event stays `DIAG_EVT_FAILED` | DIA-FR-04 |
+| DIA-TC-06 | `Radar_Left` & `Speed` fail together, then only `Speed` returns to OK | Step 1: both `DIAG_EVT_FAILED`; Step 2: `Speed_Event = DIAG_EVT_PASSED`, `Radar_Left_Event = DIAG_EVT_FAILED`, others unaffected | DIA-FR-03, DIA-FR-05, DIA-FR-06 |
 
 ---
 

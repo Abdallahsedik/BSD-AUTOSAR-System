@@ -195,16 +195,14 @@ This SRS covers the application-layer logic and its interaction with the AUTOSAR
 
 ## 7. Traceability Matrix
 
-| Requirement ID | Implementing SWC(s) | Verification Method |
-| --- | --- | --- |
-| FR-01, FR-02, FR-03, FR-04 | `BSD_Algorithm_SWC` | MIL (Simulink), SIL (`gcc` + `pytest`) |
-| FR-05, FR-09, FR-10 | `BSD_Warning_SWC`, `Com` | MIL, SIL, Host Integration Test (Stubs) |
-| FR-06 | `BSD_RadarInput_SWC` | MIL, SIL, Host Integration Test (Stubs) |
-| FR-07, FR-08, FR-12, FR-13 | `BSD_VehicleSignals_SWC` | MIL, SIL, Host Integration Test (Stubs) |
-| FR-11 | RTOS Scheduler Configuration | Code Review / Static Timing Config |
-| FR-14 | `BSD_Algorithm_SWC` | MIL, SIL |
-| FR-15 | `BSD_Diagnostic_SWC` | MIL, SIL (Fault Injection) |
-
+| Requirement ID | Implementing SWC(s) | Child SRS | SIL Test Suite & IDs | Verification Method |
+| --- | --- | --- | --- | --- |
+| FR-01, FR-02, FR-03, FR-04, FR-14 | `BSD_Algorithm_SWC` | `SRS-PRJ-002-ALG` | `test_alg_sil.py` (`ALG-TC-01`..`10`) | MIL (Simulink), SIL (`gcc` + `pytest`) |
+| FR-05, FR-09, FR-10 | `BSD_Warning_SWC`, `Com` | `SRS-PRJ-002-WRN` | `test_wrn_sil.py` (`WRN-TC-01`..`09`, 9 cases) | MIL, SIL (100% Decision Table), Host Integration |
+| FR-06 | `BSD_RadarInput_SWC` | `SRS-PRJ-002-RIN` | `test_rin_sil.py` (`RIN-TC-01`..`07`, 13 cases) | MIL, SIL (3-Value BVA, State Transition, Fault Injection) |
+| FR-07, FR-08, FR-12, FR-13 | `BSD_VehicleSignals_SWC` | `SRS-PRJ-002-VSG` | `test_vsg_sil.py` (`VSG-TC-01`..`10`, 26 cases) | MIL, SIL (3-Value BVA, EP, Timeout, State Transition) |
+| FR-11 | RTOS Scheduler Config | — | — | Code Review / Static Timing Config |
+| FR-15 | `BSD_Diagnostic_SWC` | `SRS-PRJ-002-DIA` | `test_dia_sil.py` (`DIA-TC-01`..`06`, 10 cases) | MIL, SIL (EP, Fault Injection, State Transition, BVA) |
 ---
 
 ## 8. Open Items
@@ -246,14 +244,13 @@ This SRS covers the application-layer logic and its interaction with the AUTOSAR
 
 ## 11. Verification and Validation Plan
 
-| Test Level | Scope | Method / Tools |
-| --- | --- | --- |
-| MIL (Model-in-the-Loop) | Individual SWC Simulink models | Automated MATLAB script (`sim()`) outputting `mil_results.csv` |
-| SIL (Software-in-the-Loop) | Generated C code (`autosar.tlc`) back-to-back vs MIL | Host `gcc` C test harness + `pytest` comparing `sil_results.csv` vs `mil_results.csv` |
-| Unit / Integration Test | SWC interfaces & BSW (`Com`, `PduR`, `CanIf`) | Host Unity / C harness with MCAL & RTE stubs |
-| Static Analysis | MISRA C:2012 / CWE checks | `cppcheck` automated in CI |
-| HIL / Bench Test | Physical STM32 & CAN bus | **Out of Scope** (no target hardware) |
-
+| Test Level | Scope | Method / Tools | Coverage / Techniques |
+| --- | --- | --- | --- |
+| MIL (Model-in-the-Loop) | Individual SWC Simulink models | Automated MATLAB script (`sim()`) outputting `mil_results.csv` | Functional scenarios vs SRS |
+| SIL (Software-in-the-Loop) | Generated C code (`autosar.tlc`) | Host `gcc` C test harness (`sil_runner_*.exe`) + `pytest` suites | ISTQB Black-Box: 3-Value BVA, EP, Exhaustive Decision Table, State Transition, Fault Injection / Com Timeouts (`0xFF`, `0xFFFF`) |
+| Unit / Integration Test | SWC interfaces & BSW (`Com`, `PduR`, `CanIf`) | Host Unity / C harness with MCAL & RTE stubs | Interface contracts & routing |
+| Static Analysis | MISRA C:2012 / CWE checks | `cppcheck` automated in CI | Coding rules & defect checks |
+| HIL / Bench Test | Physical STM32 & CAN bus | **Out of Scope** (no target hardware) | — |
 ---
 
 ## 12. Revision History
@@ -262,3 +259,4 @@ This SRS covers the application-layer logic and its interaction with the AUTOSAR
 | --- | --- | --- | --- |
 | 1.0 | 2026-10-07 | Abdallah Mohamed Sedik | Initial release |
 | 1.1 | 2026-12-25 | Abdallah Mohamed Sedik | Aligned boundaries, updated V&V plan for PC MIL/SIL/Unit |
+| 1.2 | 2026-12-28 | Abdallah Mohamed Sedik | Linked all 5 child SRS documents and finalized ISTQB-aligned `pytest` SIL suites in Traceability Matrix & V&V Plan |

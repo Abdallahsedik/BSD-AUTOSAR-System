@@ -150,13 +150,17 @@ All enumerations use `uint8` as the underlying type. Boolean types shall not be 
 
 ## 9. Verification Plan
 
-| Test ID | Scenario | Expected Result | Traceability |
-| --- | --- | --- | --- |
-| WRN-TC-01 | Left = `BSD_CLEAR`, Right = `BSD_CLEAR` | `LED_Left = LED_OFF`, `LED_Right = LED_OFF`, states = `BSD_CLEAR` | WRN-FR-02, WRN-FR-04, WRN-FR-06 |
-| WRN-TC-02 | Left = `BSD_WARNING`, Right = `BSD_CLEAR` | `LED_Left = LED_ON`, `LED_Right = LED_OFF` | WRN-FR-03, WRN-FR-06 |
-| WRN-TC-03 | Left = `BSD_ALERT`, Right = `BSD_CLEAR` | `LED_Left = LED_ON`, `LED_Right = LED_OFF`, `Warning_State_Left = BSD_ALERT` | WRN-FR-02, WRN-FR-03 |
-| WRN-TC-04 | Left = `BSD_CLEAR`, Right = `BSD_ALERT` | `LED_Left = LED_OFF`, `LED_Right = LED_ON`, `Warning_State_Right = BSD_ALERT` | WRN-FR-04, WRN-FR-05 |
-
+| Test ID | ISTQB Technique | Scenario | Expected Result | Traceability |
+| --- | --- | --- | --- | --- |
+| WRN-TC-01 | Decision Table | Left = `BSD_CLEAR`, Right = `BSD_CLEAR` | `LED_Left = LED_OFF`, `LED_Right = LED_OFF`; states pass through as `BSD_CLEAR` | WRN-FR-01, WRN-FR-02, WRN-FR-04, WRN-FR-06 |
+| WRN-TC-02 | Decision Table | Left = `BSD_WARNING`, Right = `BSD_CLEAR` | `LED_Left = LED_ON`, `LED_Right = LED_OFF`; states pass through unchanged | WRN-FR-02, WRN-FR-03, WRN-FR-06 |
+| WRN-TC-03 | Decision Table | Left = `BSD_ALERT`, Right = `BSD_CLEAR` | `LED_Left = LED_ON`, `LED_Right = LED_OFF`; `Warning_State_Left = BSD_ALERT` | WRN-FR-02, WRN-FR-03, WRN-FR-06 |
+| WRN-TC-04 | Decision Table | Left = `BSD_CLEAR`, Right = `BSD_ALERT` | `LED_Left = LED_OFF`, `LED_Right = LED_ON`; `Warning_State_Right = BSD_ALERT` | WRN-FR-02, WRN-FR-04, WRN-FR-05 |
+| WRN-TC-05 | Decision Table | Left = `BSD_CLEAR`, Right = `BSD_WARNING` | `LED_Left = LED_OFF`, `LED_Right = LED_ON`; `Warning_State_Right = BSD_WARNING` | WRN-FR-02, WRN-FR-04, WRN-FR-05 |
+| WRN-TC-06 | Decision Table | Left = `BSD_WARNING`, Right = `BSD_WARNING` | `LED_Left = LED_ON`, `LED_Right = LED_ON`; states pass through as `BSD_WARNING` | WRN-FR-02, WRN-FR-03, WRN-FR-05, WRN-FR-07 |
+| WRN-TC-07 | Decision Table | Left = `BSD_WARNING`, Right = `BSD_ALERT` | `LED_Left = LED_ON`, `LED_Right = LED_ON`; states pass through unchanged | WRN-FR-02, WRN-FR-03, WRN-FR-05, WRN-FR-07 |
+| WRN-TC-08 | Decision Table | Left = `BSD_ALERT`, Right = `BSD_WARNING` | `LED_Left = LED_ON`, `LED_Right = LED_ON`; states pass through unchanged | WRN-FR-02, WRN-FR-03, WRN-FR-05, WRN-FR-07 |
+| WRN-TC-09 | Decision Table | Left = `BSD_ALERT`, Right = `BSD_ALERT` | `LED_Left = LED_ON`, `LED_Right = LED_ON`; states pass through as `BSD_ALERT` | WRN-FR-02, WRN-FR-03, WRN-FR-05, WRN-FR-07 |
 ---
 
 ## 10. Revision History
