@@ -163,17 +163,18 @@ Underlying type `uint8`. Boolean types shall not be used.
 
 ## 9. Verification Plan
 
-| Test ID | Scenario | Expected Result | Traceability |
-| --- | --- | --- | --- |
-| ALG-TC-01 | `Distance = 3.0 m` (boundary) & `3.5 m`, Radar OK, Speed `50.0 km/h` OK | `BSD_CLEAR` | ALG-FR-04, ALG-FR-05 |
-| ALG-TC-02 | `Distance = 2.99 m`, Radar OK, Speed `50.0 km/h` OK, `TURN_OFF` | `BSD_WARNING` | ALG-FR-04 |
-| ALG-TC-03 | From `BSD_WARNING`, `TurnSignal = TURN_LEFT` (`SIGNAL_OK`) | Left = `BSD_ALERT`, Right = `BSD_CLEAR` | ALG-FR-02, ALG-FR-06 |
-| ALG-TC-04 | From `BSD_ALERT`, `TurnSignal = TURN_OFF` (distance still `< 3.0 m`) | Transitions to `BSD_WARNING` | ALG-FR-07 |
-| ALG-TC-05 | From `BSD_ALERT`, `Distance` becomes `3.0 m` | Transitions to `BSD_CLEAR` | ALG-FR-05 |
-| ALG-TC-06 | `Vehicle_Speed = 100.0 km/h` (boundary) while object at `1.5 m` | Forced `BSD_CLEAR` | ALG-FR-08 |
-| ALG-TC-07 | `Speed_Status = SIGNAL_FAIL` while object at `1.5 m` | Forced `BSD_CLEAR` | ALG-FR-09 |
-| ALG-TC-08 | Left `RADAR_FAIL` while Right valid at `1.5 m` | Left = `BSD_CLEAR`, Right = `BSD_WARNING` | ALG-FR-02, ALG-FR-03 |
-| ALG-TC-09 | `TurnSignal_Status = SIGNAL_FAIL` with `TURN_LEFT` & object at `1.5 m` | Stays `BSD_WARNING` (no `BSD_ALERT`) | ALG-FR-12 |
+| Test ID | ISTQB Technique | Scenario | Expected Result | Traceability |
+| --- | --- | --- | --- | --- |
+| ALG-TC-01 | 3-Value BVA | Left `Distance` = `2.99 m`, `3.0 m`, `3.01 m` (Right `5.0 m`), Radar OK, Speed `50.0 km/h` OK, `TURN_OFF` | `2.99` → Left `BSD_WARNING`; `3.0`, `3.01` → Left `BSD_CLEAR`; Right `BSD_CLEAR` | ALG-FR-04, ALG-FR-05 |
+| ALG-TC-02 | 3-Value BVA | `Vehicle_Speed` = `99.99`, `100.0`, `100.01 km/h`, objects at `1.5 m` (both sides), Radar OK, `TURN_OFF` | `99.99` → both `BSD_WARNING`; `100.0`, `100.01` → both `BSD_CLEAR` | ALG-FR-04, ALG-FR-08 |
+| ALG-TC-03 | State Transition | Left object at `2.0 m` (Right `5.0 m`), `TURN_OFF` → `TURN_LEFT` (`SIGNAL_OK`) | Step 1: Left `BSD_WARNING`, Right `BSD_CLEAR`; Step 2: Left `BSD_ALERT`, Right `BSD_CLEAR` | ALG-FR-02, ALG-FR-06 |
+| ALG-TC-04 | State Transition | Right object at `2.0 m` (Left `5.0 m`), `TURN_OFF` → `TURN_RIGHT` (`SIGNAL_OK`) | Step 1: Left `BSD_CLEAR`, Right `BSD_WARNING`; Step 2: Left `BSD_CLEAR`, Right `BSD_ALERT` | ALG-FR-02, ALG-FR-06 |
+| ALG-TC-05 | State Transition | From Left `BSD_ALERT`, `TurnSignal = TURN_OFF` (distance still `2.0 m`) | Left transitions to `BSD_WARNING` | ALG-FR-07 |
+| ALG-TC-06 | State Transition | From Left `BSD_ALERT`, `Distance` becomes `3.0 m` (while `TURN_LEFT` active) | Left transitions to `BSD_CLEAR` | ALG-FR-05 |
+| ALG-TC-07 | Fault Injection | `Speed_Status = SIGNAL_FAIL` while objects at `1.5 m` (both sides) | Both sides forced to `BSD_CLEAR` | ALG-FR-09 |
+| ALG-TC-08 | Fault Injection | Left `RADAR_FAIL` while Right valid at `1.5 m` | Left `BSD_CLEAR`, Right `BSD_WARNING` | ALG-FR-02, ALG-FR-03 |
+| ALG-TC-09 | Fault Injection | `TurnSignal_Status = SIGNAL_FAIL` with `TURN_LEFT` & Left object at `1.5 m` | Left stays `BSD_WARNING` (no `BSD_ALERT`), Right `BSD_CLEAR` | ALG-FR-12 |
+| ALG-TC-10 | State Transition (Negative) | Right object at `2.0 m` (Left `5.0 m`), `TURN_OFF` → `TURN_LEFT` (`SIGNAL_OK`) | Right stays `BSD_WARNING` (no `BSD_ALERT`), Left `BSD_CLEAR` | ALG-FR-02, ALG-FR-06 |
 
 ---
 
