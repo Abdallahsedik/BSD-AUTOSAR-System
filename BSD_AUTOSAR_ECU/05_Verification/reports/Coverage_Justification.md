@@ -37,3 +37,18 @@ Both uncovered branches in `VehicleSignals.c` are **unreachable defensive `defau
 - 4 of 5 SWCs (`RadarInput.c`, `Algorithm.c`, `Warning.c`, `Diagnostic.c`) achieved **100.00%** raw line, branch, and call coverage.
 - `VehicleSignals.c` achieved **100.00%** effective reachable coverage; the only 2 uncovered branches (6 lines total in the generated switch default arms) are mathematically unreachable defensive `default:` clauses documented above (`COV-DEV-001`, `COV-DEV-002`).
 - Note: Following `gcov -b` analysis, `test_alg_tc11` and `test_alg_tc12` were added to close two genuine right-side fault symmetry gaps in `Algorithm.c`, raising its branch coverage from `91.67%` (22/24) to `100.00%` (24/24).
+
+---
+
+## 4. BSW Unit & Integration Tests Coverage (`PduR`, `CanIf`, `Com` — Unity TDD)
+
+| BSW Module | Tests | Lines Executed | Branches Executed | Branches Taken (>= 1) | Calls Executed | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `PduR.c` | 10/10 PASS | 100.00% (11/11) | 100.00% (10/10) | 100.00% (10/10) | 100.00% (2/2) | Full Coverage |
+| `CanIf.c` | 14/14 PASS | 100.00% (39/39) | 100.00% (28/28) | 100.00% (28/28) | 100.00% (5/5) | Full Coverage |
+| `Com.c` | 13/13 PASS | 89.19% (33/37) | 93.75% (30/32) | 81.25% (26/32) | 100.00% (1/1) | Justified (`COV-DEV-004`) |
+| `BSW Integration` | 4/4 PASS | — | — | — | — | End-to-End `Com ↔ PduR ↔ CanIf` |
+
+| ID | File & Lines | Uncovered Construct | Rationale |
+| --- | --- | --- | --- |
+| `COV-DEV-004` | `Com.c` lines 54–58 | `else if (cfg->BitLength == 16)` in `Com_SendSignal` (plus PDU-bounds guards) | All 4 configured TX signals in `Com_SignalConfig` are 8-bit (`BitLength == 8`), so the 16-bit TX packing branch is inactive in the current signal matrix. Retained to support future 16-bit TX signals without modifying `Com.c`. |

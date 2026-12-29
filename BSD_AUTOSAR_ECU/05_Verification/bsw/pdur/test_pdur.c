@@ -108,6 +108,20 @@ static void test_pdur_tc09_tx_dlc_over_8_rejected(void)
     TEST_ASSERT_EQUAL_INT(0, g_canif_tx_spy.call_count);
 }
 
+/* PDUR-TC-10: Tx valid boundary SduLength = 8 is forwarded cleanly */
+static void test_pdur_tc10_tx_dlc_8_forwarded(void)
+{
+    uint8 payload[8] = {0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08};
+    PduInfoType pdu = { payload, 8U };
+    g_canif_tx_spy.return_value = E_OK;
+
+    Std_ReturnType ret = PduR_ComTransmit(0x00U, &pdu);
+
+    TEST_ASSERT_EQUAL_UINT8(E_OK, ret);
+    TEST_ASSERT_EQUAL_INT(1, g_canif_tx_spy.call_count);
+    TEST_ASSERT_EQUAL_PTR(&pdu, g_canif_tx_spy.last_pdu_info);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -120,5 +134,6 @@ int main(void)
     RUN_TEST(test_pdur_tc07_tx_null_pdu_info_rejected);
     RUN_TEST(test_pdur_tc08_tx_null_sdu_data_rejected);
     RUN_TEST(test_pdur_tc09_tx_dlc_over_8_rejected);
+    RUN_TEST(test_pdur_tc10_tx_dlc_8_forwarded);
     return UNITY_END();
 }

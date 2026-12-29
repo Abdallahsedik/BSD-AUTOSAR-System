@@ -164,10 +164,11 @@ SRS (00_Docs/) ──▶ SIL Testing (gcc + pytest) ──▶ Defect Log & RTM �
 
 - **Component SIL (Unit):** Generated C code for all 5 SWCs is compiled on host (`gcc -Wall -std=c99 --coverage`) with isolated RTE stubs and verified against SRS requirements using `pytest` (75/75 passed).
 - **Component Integration SIL:** All 5 SWCs are linked together with a zero-stub `rte_integration.c` (mocking only BSW `Com`) and executed in a fixed 20 ms cyclic order (`RIN` → `VSG` → `ALG` → `WRN` → `DIA`) across 7 end-to-end scenarios covering startup qualification, warning-to-alert transitions, highway speed suppression scaling, radar timeout fault propagation, 3-cycle recovery, speed-timeout safety interlock, and cross-side turn signal independence (7/7 passed).
-- **Structural Coverage (`gcov`):** `gcov -b` runs across all 5 SWCs in CI — 4/5 at 100% raw line/branch/call (`RadarInput.c`, `Algorithm.c`, `Warning.c`, `Diagnostic.c`), and `VehicleSignals.c` at 92.94% line / 95.35% branch with both uncovered branches justified as unreachable defensive `default:` clauses in [`Coverage_Justification.md`](BSD_AUTOSAR_ECU/05_Verification/reports/Coverage_Justification.md).
-- **Defect Tracking & Traceability:** 11 defects tracked — 7 closed (`DEF-001`..`DEF-007`) and 4 open requirement defects from SRS review (`DEF-008`..`DEF-011`) in [`Defect_Log.md`](BSD_AUTOSAR_ECU/05_Verification/reports/Defect_Log.md); full FR-to-TC mapping in [`Traceability_Matrix.md`](BSD_AUTOSAR_ECU/00_Docs/Traceability_Matrix.md).
-- **Static Analysis:** `cppcheck --std=c99 --enable=warning,style,performance` runs across all 5 SWCs (0 warnings/errors).
-- **CI/CD:** GitHub Actions (`.github/workflows/ci.yml`) compiles all 5 Component runners with `--coverage` and the Integration runner, executes all 82 SIL tests, generates `gcov` branch reports, runs `cppcheck`, uploads HTML/coverage artifacts, and deploys rendered HTML reports to [GitHub Pages](https://abdallahsedik.github.io/BSD-AUTOSAR-System/) on every push to `main`.
+- **BSW Unit & Integration Tests (Unity TDD):** All 3 hand-written BSW modules (`PduR`, `CanIf`, `Com`) are unit- and integration-tested on host via `gcc` + Unity-style harnesses with spy stubs (41/41 passed: `PduR` 10/10, `CanIf` 14/14, `Com` 13/13, BSW Integration 4/4).
+- **Structural Coverage (`gcov`):** `gcov -b` runs across all 5 SWCs and 3 BSW modules in CI — 4/5 SWCs, `PduR.c`, and `CanIf.c` at 100% raw line/branch/call, and `VehicleSignals.c` and `Com.c` justified in [`Coverage_Justification.md`](BSD_AUTOSAR_ECU/05_Verification/reports/Coverage_Justification.md).
+- **Defect Tracking & Traceability:** 14 defects tracked — 10 closed (`DEF-001`..`DEF-007` SIL, `DEF-012`..`DEF-014` BSW) and 4 open requirement defects from SRS review (`DEF-008`..`DEF-011`) in [`Defect_Log.md`](BSD_AUTOSAR_ECU/05_Verification/reports/Defect_Log.md); full FR-to-TC mapping in [`Traceability_Matrix.md`](BSD_AUTOSAR_ECU/00_Docs/Traceability_Matrix.md).
+- **Static Analysis & MISRA:** `cppcheck --std=c99 --enable=warning,style,performance` and `cppcheck --std=c99 --addon=misra` run across all 5 SWCs and 3 BSW modules.
+- **CI/CD:** GitHub Actions (`.github/workflows/ci.yml`) compiles and runs all 82 SIL tests + 41 BSW Unity tests with `--coverage`, generates `gcov` branch reports, runs `cppcheck` and MISRA C:2012 checks, uploads HTML/coverage artifacts, and deploys rendered HTML reports to [GitHub Pages](https://abdallahsedik.github.io/BSD-AUTOSAR-System/) on every push to `main`.
 - **HIL / Physical Bench Testing:** Out of scope (no target ECU/CANoe hardware).
 ---
 
@@ -228,6 +229,7 @@ SRS (00_Docs/) ──▶ SIL Testing (gcc + pytest) ──▶ Defect Log & RTM �
 │   └── main.c                    # ECU initialization & OS startup
 │
 ├── 📁 05_Verification/           # PC-based V&V (MIL / SIL / Unit / Static Analysis)
+│   ├── bsw/                      # BSW Unity TDD tests (PduR, CanIf, Com + Integration — 41 tests)
 │   ├── sil/                      # Host gcc harnesses, Component SIL suites (75 tests)
 │   │   └── integration/          # 5-SWC Integration SIL runner & pytest suite (7 tests)
 │   └── reports/                  # pytest HTML reports & cppcheck output
@@ -251,10 +253,11 @@ Phase 2 — Verification & Validation (Completed — SIL + Integration + CI)
 ├── ✅ System & SWC SRS Baselining (00_Docs/)
 ├── ✅ Component SIL Testing: 75/75 Passed (VSG 26, RIN 13, ALG 17, WRN 9, DIA 10)
 ├── ✅ Component Integration SIL: 7/7 Passed (5-SWC chain, zero-stub RTE)
-├── ✅ Structural Coverage: gcov -b in CI (4/5 SWCs 100%; VehicleSignals.c justified in Coverage_Justification.md)
-├── ✅ Defect Log: 7 Closed (DEF-001..DEF-007) · 4 Open Req. Defects (DEF-008..DEF-011)
-├── ✅ Static Analysis: cppcheck (0 warnings / 0 errors)
-├── ✅ GitHub Actions CI (.github/workflows/ci.yml — 82/82 SIL tests)
+├── ✅ BSW Unit & Integration Testing (Unity TDD): 41/41 Passed (PduR 10, CanIf 14, Com 13, Int 4)
+├── ✅ Structural Coverage: gcov -b in CI (4/5 SWCs, PduR & CanIf 100%; remaining justified in Coverage_Justification.md)
+├── ✅ Defect Log: 10 Closed (DEF-001..007, DEF-012..014) · 4 Open Req. Defects (DEF-008..011)
+├── ✅ Static Analysis & MISRA: cppcheck + --addon=misra (5 SWCs + 3 BSW modules)
+├── ✅ GitHub Actions CI (.github/workflows/ci.yml — 82 SIL + 41 BSW tests)
 └── 🔲 FR-11 Static Timing Review (MyRTOS / main.c)
 
 Phase 3 — Diagnostics & Future Extensions (Planned)

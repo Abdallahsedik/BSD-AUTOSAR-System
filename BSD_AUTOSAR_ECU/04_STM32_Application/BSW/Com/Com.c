@@ -2,6 +2,8 @@
 #include "../PduR/PduR.h"
 #include <string.h>
 
+#define COM_CAN_MAX_DLC  (8u)
+
 /* TX and RX I-PDU Buffers (Array of 8-byte buffers for each PDU) */
 static uint8 Com_TxIpduBuffer[COM_NUM_TX_PDUS][8];
 static uint8 Com_RxIpduBuffer[COM_NUM_RX_PDUS][8];
@@ -36,9 +38,11 @@ void Com_Init(void)
 
 uint8 Com_SendSignal(uint16 SignalId, const void* SignalDataPtr)
 {
-    if (SignalId >= COM_NUM_SIGNALS) return E_NOT_OK;
+    if ((SignalId >= COM_NUM_SIGNALS) || (SignalDataPtr == NULL_PTR)) return E_NOT_OK;
 
     const Com_SignalConfigType* cfg = &Com_SignalConfig[SignalId];
+    if ((cfg->IsTx == FALSE) || (cfg->PduId >= COM_NUM_TX_PDUS)) return E_NOT_OK;
+
     uint8 byte_idx = cfg->BitPosition / 8;
 
     /* Pack signal into the correct TX PDU buffer */
@@ -65,9 +69,11 @@ uint8 Com_SendSignal(uint16 SignalId, const void* SignalDataPtr)
 
 uint8 Com_ReceiveSignal(uint16 SignalId, void* SignalDataPtr)
 {
-    if (SignalId >= COM_NUM_SIGNALS) return E_NOT_OK;
+    if ((SignalId >= COM_NUM_SIGNALS) || (SignalDataPtr == NULL_PTR)) return E_NOT_OK;
 
     const Com_SignalConfigType* cfg = &Com_SignalConfig[SignalId];
+    if ((cfg->IsTx != FALSE) || (cfg->PduId >= COM_NUM_RX_PDUS)) return E_NOT_OK;
+
     uint8 byte_idx = cfg->BitPosition / 8;
 
     /* Unpack signal from the correct RX PDU buffer */
@@ -90,12 +96,11 @@ uint8 Com_ReceiveSignal(uint16 SignalId, void* SignalDataPtr)
 void Com_RxIndication(PduIdType RxPduId, uint8* Data, uint8 DLC)
 {
     uint8 i;
-    (void)DLC;
 
-    if (RxPduId < COM_NUM_RX_PDUS)
+    if ((RxPduId < COM_NUM_RX_PDUS) && (Data != NULL_PTR) && (DLC <= COM_CAN_MAX_DLC))
     {
-        /* Copy received data into the specific RX PDU buffer */
-        for (i = 0; i < 8; i++)
+        /* Copy only the received DLC bytes into the specific RX PDU buffer */
+        for (i = 0; i < DLC; i++)
         {
             Com_RxIpduBuffer[RxPduId][i] = Data[i];
         }

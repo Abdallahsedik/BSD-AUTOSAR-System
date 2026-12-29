@@ -1,5 +1,7 @@
 #include "CanIf.h"
-#include "../Can/Can_Cfg.h" /* Include this to access Can_Config */
+#include "../../Mcal/Can/Can_Cfg.h" /* Include this to access Can_Config */
+
+#define CANIF_CAN_MAX_DLC  (8u)
 
 /* Extern callback to the upper layer (PduR) */
 extern void PduR_CanIfRxIndication(PduIdType RxPduId, uint8* Data, uint8 DLC);
@@ -71,7 +73,10 @@ Std_ReturnType CanIf_Transmit(PduIdType CanTxPduId, const PduInfoType* PduInfoPt
     }
 
     /* Check parameters */
-    if ((CanTxPduId >= CANIF_TX_PDU_COUNT) || (PduInfoPtr == NULL_PTR))
+    if ((CanTxPduId >= CANIF_TX_PDU_COUNT) ||
+        (PduInfoPtr == NULL_PTR) ||
+        (PduInfoPtr->SduDataPtr == NULL_PTR) ||
+        (PduInfoPtr->SduLength > CANIF_CAN_MAX_DLC))
     {
         return E_NOT_OK;
     }
@@ -91,8 +96,10 @@ void CanIf_RxIndication(uint32 CanId, uint8* Data, uint8 DLC)
 {
     PduIdType RxPduId;
 
-    /* Only process if started */
-    if (CanIf_CurrentMode != CANIF_CS_STARTED)
+    /* Only process if started and inputs are valid */
+    if ((CanIf_CurrentMode != CANIF_CS_STARTED) ||
+        (Data == NULL_PTR) ||
+        (DLC > CANIF_CAN_MAX_DLC))
     {
         return;
     }

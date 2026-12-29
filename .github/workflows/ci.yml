@@ -116,13 +116,85 @@ jobs:
             --html=05_Verification/reports/ci_sil_report.html \
             --self-contained-html
 
-      - name: Generate gcov branch coverage reports (all 5 SWCs)
+      - name: Compile and run BSW Unity TDD tests (PduR, CanIf, Com + Integration)
+        run: |
+          gcc -Wall -std=c99 --coverage \
+            -I 04_STM32_Application/BSW/PduR \
+            -I 04_STM32_Application/BSW/canif \
+            -I 04_STM32_Application/BSW/Com \
+            -I 04_STM32_Application/Mcal/Can \
+            -I 04_STM32_Application/Mcal/includes \
+            -I 05_Verification/bsw/pdur \
+            04_STM32_Application/BSW/PduR/PduR.c \
+            05_Verification/bsw/pdur/pdur_stubs.c \
+            05_Verification/bsw/pdur/test_pdur.c \
+            -o 05_Verification/bsw/pdur/test_pdur.exe
+
+          gcc -Wall -std=c99 --coverage \
+            -I 04_STM32_Application/BSW/canif \
+            -I 04_STM32_Application/BSW/PduR \
+            -I 04_STM32_Application/Mcal/Can \
+            -I 04_STM32_Application/Mcal/includes \
+            -I 05_Verification/bsw/canif \
+            -I 05_Verification/bsw/pdur \
+            04_STM32_Application/BSW/canif/CanIf.c \
+            04_STM32_Application/BSW/canif/CanIf_Cfg.c \
+            05_Verification/bsw/canif/canif_stubs.c \
+            05_Verification/bsw/canif/test_canif.c \
+            -o 05_Verification/bsw/canif/test_canif.exe
+
+          gcc -Wall -std=c99 --coverage \
+            -I 04_STM32_Application/BSW/Com \
+            -I 04_STM32_Application/BSW/PduR \
+            -I 04_STM32_Application/Mcal/Can \
+            -I 04_STM32_Application/Mcal/includes \
+            -I 05_Verification/bsw/com \
+            -I 05_Verification/bsw/pdur \
+            04_STM32_Application/BSW/Com/Com.c \
+            05_Verification/bsw/com/com_stubs.c \
+            05_Verification/bsw/com/test_com.c \
+            -o 05_Verification/bsw/com/test_com.exe
+
+          gcc -Wall -std=c99 \
+            -I 04_STM32_Application/BSW/Com \
+            -I 04_STM32_Application/BSW/PduR \
+            -I 04_STM32_Application/BSW/canif \
+            -I 04_STM32_Application/Mcal/Can \
+            -I 04_STM32_Application/Mcal/includes \
+            -I 05_Verification/bsw/integration \
+            -I 05_Verification/bsw/pdur \
+            04_STM32_Application/BSW/Com/Com.c \
+            04_STM32_Application/BSW/PduR/PduR.c \
+            04_STM32_Application/BSW/canif/CanIf.c \
+            04_STM32_Application/BSW/canif/CanIf_Cfg.c \
+            05_Verification/bsw/integration/bsw_int_stubs.c \
+            05_Verification/bsw/integration/test_bsw_integration.c \
+            -o 05_Verification/bsw/integration/test_bsw_integration.exe
+
+          : > 05_Verification/reports/bsw_unity_report.txt
+          echo "=== PduR ===" | tee -a 05_Verification/reports/bsw_unity_report.txt
+          ./05_Verification/bsw/pdur/test_pdur.exe | tee -a 05_Verification/reports/bsw_unity_report.txt
+          echo "=== CanIf ===" | tee -a 05_Verification/reports/bsw_unity_report.txt
+          ./05_Verification/bsw/canif/test_canif.exe | tee -a 05_Verification/reports/bsw_unity_report.txt
+          echo "=== Com ===" | tee -a 05_Verification/reports/bsw_unity_report.txt
+          ./05_Verification/bsw/com/test_com.exe | tee -a 05_Verification/reports/bsw_unity_report.txt
+          echo "=== BSW Integration ===" | tee -a 05_Verification/reports/bsw_unity_report.txt
+          ./05_Verification/bsw/integration/test_bsw_integration.exe | tee -a 05_Verification/reports/bsw_unity_report.txt
+
+      - name: Generate gcov branch coverage reports (5 SWCs + 3 BSW modules)
         run: |
           : > 05_Verification/reports/gcov_summary.txt
           for swc in VehicleSignals RadarInput Algorithm Warning Diagnostic; do
             gcno=$(find . 05_Verification/sil -maxdepth 2 -name "*${swc}.gcno" | head -n 1)
             if [ -n "$gcno" ]; then
               echo "=== ${swc} ===" | tee -a 05_Verification/reports/gcov_summary.txt
+              gcov -b "$gcno" | tee -a 05_Verification/reports/gcov_summary.txt
+            fi
+          done
+          for bsw in PduR CanIf Com; do
+            gcno=$(find . 05_Verification/bsw -maxdepth 2 -name "*${bsw}.gcno" | head -n 1)
+            if [ -n "$gcno" ]; then
+              echo "=== BSW/${bsw} ===" | tee -a 05_Verification/reports/gcov_summary.txt
               gcov -b "$gcno" | tee -a 05_Verification/reports/gcov_summary.txt
             fi
           done
@@ -133,15 +205,46 @@ jobs:
           cppcheck --std=c99 --enable=warning,style,performance \
             -I 04_STM32_Application/App_layer \
             -I 02_Matlab/bsd/stub \
+            -I 04_STM32_Application/BSW/PduR \
+            -I 04_STM32_Application/BSW/canif \
+            -I 04_STM32_Application/BSW/Com \
+            -I 04_STM32_Application/Mcal/Can \
+            -I 04_STM32_Application/Mcal/includes \
             04_STM32_Application/App_layer/VehicleSignal_swc/VehicleSignals.c \
             04_STM32_Application/App_layer/RadarInput_swc/RadarInput.c \
             04_STM32_Application/App_layer/Algorithm_swc/Algorithm.c \
             04_STM32_Application/App_layer/warning_swc/Warning.c \
             04_STM32_Application/App_layer/Diagnostic_swc/Diagnostic.c \
+            04_STM32_Application/BSW/PduR/PduR.c \
+            04_STM32_Application/BSW/canif/CanIf.c \
+            04_STM32_Application/BSW/Com/Com.c \
             > 05_Verification/reports/cppcheck_report.txt 2>&1 || true
           echo "" >> 05_Verification/reports/cppcheck_report.txt
           echo "Result: cppcheck completed (0 warnings / 0 errors if none listed above)." >> 05_Verification/reports/cppcheck_report.txt
           cat 05_Verification/reports/cppcheck_report.txt
+
+      - name: Run MISRA C:2012 check (cppcheck misra addon)
+        run: |
+          cppcheck --std=c99 --addon=misra --inline-suppr \
+            -I 04_STM32_Application/App_layer \
+            -I 02_Matlab/bsd/stub \
+            -I 04_STM32_Application/BSW/PduR \
+            -I 04_STM32_Application/BSW/canif \
+            -I 04_STM32_Application/BSW/Com \
+            -I 04_STM32_Application/Mcal/Can \
+            -I 04_STM32_Application/Mcal/includes \
+            04_STM32_Application/BSW/PduR/PduR.c \
+            04_STM32_Application/BSW/canif/CanIf.c \
+            04_STM32_Application/BSW/Com/Com.c \
+            04_STM32_Application/App_layer/VehicleSignal_swc/VehicleSignals.c \
+            04_STM32_Application/App_layer/RadarInput_swc/RadarInput.c \
+            04_STM32_Application/App_layer/Algorithm_swc/Algorithm.c \
+            04_STM32_Application/App_layer/warning_swc/Warning.c \
+            04_STM32_Application/App_layer/Diagnostic_swc/Diagnostic.c \
+            > 05_Verification/reports/misra_report.txt 2>&1 || true
+          echo "" >> 05_Verification/reports/misra_report.txt
+          echo "Result: cppcheck --addon=misra completed (rule IDs reported without proprietary rule texts)." >> 05_Verification/reports/misra_report.txt
+          cat 05_Verification/reports/misra_report.txt
 
       - name: Render Markdown reports to HTML for GitHub Pages
         run: |

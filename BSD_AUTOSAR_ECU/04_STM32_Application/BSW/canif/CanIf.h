@@ -2,8 +2,8 @@
 #define CANIF_CANIF_H_
 
 #include "Std_Types.h"
-#include "../Can/Can_GeneralTypes.h"
-#include "../Can/Can.h"
+#include "../../Mcal/Can/Can_GeneralTypes.h"
+#include "../../Mcal/Can/Can.h"
 #include "CanIf_Cfg.h"
 
 /* CanIf Controller Modes  */
