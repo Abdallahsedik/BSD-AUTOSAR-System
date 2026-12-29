@@ -32,9 +32,9 @@ jobs:
       - name: Create reports directory
         run: mkdir -p 05_Verification/reports
 
-      - name: Compile all 5 SWC Component SIL runners
+      - name: Compile all 5 SWC Component SIL runners (with gcov coverage)
         run: |
-          gcc -Wall -std=c99 \
+          gcc -Wall -std=c99 --coverage \
             -I 04_STM32_Application/App_layer/VehicleSignal_swc \
             -I 04_STM32_Application/App_layer \
             -I 02_Matlab/bsd/stub \
@@ -43,7 +43,7 @@ jobs:
             05_Verification/sil/sil_runner_vsg.c \
             -o 05_Verification/sil/sil_runner_vsg.exe
 
-          gcc -Wall -std=c99 \
+          gcc -Wall -std=c99 --coverage \
             -I 04_STM32_Application/App_layer/RadarInput_swc \
             -I 04_STM32_Application/App_layer \
             -I 02_Matlab/bsd/stub \
@@ -52,7 +52,7 @@ jobs:
             05_Verification/sil/sil_runner_rin.c \
             -o 05_Verification/sil/sil_runner_rin.exe
 
-          gcc -Wall -std=c99 \
+          gcc -Wall -std=c99 --coverage \
             -I 04_STM32_Application/App_layer/Algorithm_swc \
             -I 04_STM32_Application/App_layer \
             -I 02_Matlab/bsd/stub \
@@ -61,7 +61,7 @@ jobs:
             05_Verification/sil/sil_runner_alg.c \
             -o 05_Verification/sil/sil_runner_alg.exe
 
-          gcc -Wall -std=c99 \
+          gcc -Wall -std=c99 --coverage \
             -I 04_STM32_Application/App_layer/warning_swc \
             -I 04_STM32_Application/App_layer \
             -I 02_Matlab/bsd/stub \
@@ -70,7 +70,7 @@ jobs:
             05_Verification/sil/sil_runner_wrn.c \
             -o 05_Verification/sil/sil_runner_wrn.exe
 
-          gcc -Wall -std=c99 \
+          gcc -Wall -std=c99 --coverage \
             -I 04_STM32_Application/App_layer/Diagnostic_swc \
             -I 04_STM32_Application/App_layer \
             -I 02_Matlab/bsd/stub \
@@ -101,11 +101,23 @@ jobs:
             05_Verification/sil/integration/sil_runner_integration.c \
             -o 05_Verification/sil/integration/sil_runner_integration.exe
 
-      - name: Run all 80 SIL tests (73 Component + 7 Integration)
+      - name: Run all 82 SIL tests (75 Component + 7 Integration)
         run: |
           pytest 05_Verification/sil/ -v \
             --html=05_Verification/reports/ci_sil_report.html \
             --self-contained-html
+
+      - name: Generate gcov branch coverage reports (all 5 SWCs)
+        run: |
+          : > 05_Verification/reports/gcov_summary.txt
+          for swc in VehicleSignals RadarInput Algorithm Warning Diagnostic; do
+            gcno=$(find . 05_Verification/sil -maxdepth 2 -name "*${swc}.gcno" | head -n 1)
+            if [ -n "$gcno" ]; then
+              echo "=== ${swc} ===" | tee -a 05_Verification/reports/gcov_summary.txt
+              gcov -b "$gcno" | tee -a 05_Verification/reports/gcov_summary.txt
+            fi
+          done
+          mv -f *.gcov 05_Verification/reports/ 2>/dev/null || true
 
       - name: Run static analysis (cppcheck)
         run: |

@@ -191,3 +191,29 @@ def test_alg_tc09_turn_signal_fail_stays_warning_no_alert():
     )
     assert rows[1]["state_l"] == BSD_WARNING
     assert rows[1]["state_r"] == BSD_CLEAR
+
+
+def test_alg_tc11_right_radar_fail_left_still_warns():
+    """ALG-TC-11 | Technique: Fault Injection | Trace: ALG-FR-02, ALG-FR-03.
+
+    Verify side independence during sensor failure: Right RADAR_FAIL with distance
+    below 3.0 m forces right side to BSD_CLEAR while left side still outputs BSD_WARNING.
+    """
+    r = run_steps((1.5, RADAR_OK, 1.5, RADAR_FAIL, 50.0, SIGNAL_OK, TURN_OFF, SIGNAL_OK))[0]
+    assert r["state_l"] == BSD_WARNING
+    assert r["state_r"] == BSD_CLEAR
+
+
+def test_alg_tc12_right_turn_signal_fail_stays_warning_no_alert():
+    """ALG-TC-12 | Technique: Fault Injection | Trace: ALG-FR-12.
+
+    Verify fail-safe handling for invalid turn signal on the right side:
+    TurnSignal_Status == SIGNAL_FAIL with TURN_RIGHT keeps right side in BSD_WARNING
+    instead of escalating to BSD_ALERT.
+    """
+    rows = run_steps(
+        (5.0, RADAR_OK, 1.5, RADAR_OK, 50.0, SIGNAL_OK, TURN_OFF, SIGNAL_OK),
+        (5.0, RADAR_OK, 1.5, RADAR_OK, 50.0, SIGNAL_OK, TURN_RIGHT, SIGNAL_FAIL),
+    )
+    assert rows[1]["state_l"] == BSD_CLEAR
+    assert rows[1]["state_r"] == BSD_WARNING

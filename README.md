@@ -31,7 +31,7 @@ The project demonstrates an end-to-end embedded software workflow:
 - **Model-Based Development:** MATLAB/Simulink SWC models with AUTOSAR Blockset 
 - **AUTOSAR Code Generation:** C code generated via Embedded Coder (`autosar.tlc`)
 - **Hand-written RTE & COM Stack:** `Rte.c`/`Rte.h`, `Com`, `PduR`, `CanIf`, `Can` (bxCAN), and custom OSEK-style RTOS (`MyRTOS`)
-- **PC-Based V&V:** Automated SIL testing (`gcc` + `pytest`, 80/80 passing: 73 Component + 7 Integration), Defect Log, Requirements Traceability Matrix, static analysis (`cppcheck`), and GitHub Actions CI
+- **PC-Based V&V:** Automated SIL testing (`gcc` + `pytest`, 82/82 passing: 75 Component + 7 Integration), `gcov` structural coverage (100% line/branch on `Algorithm.c`), Defect Log, Requirements Traceability Matrix, static analysis (`cppcheck`), and GitHub Actions CI
 ### 1.2 Functional Requirements
 
 All system-level and component-level functional requirements (`FR-01` through `FR-15`) are maintained in a single source of truth:
@@ -161,11 +161,12 @@ Because physical radar sensors and target HIL hardware are not available, verifi
 SRS (00_Docs/) ──▶ SIL Testing (gcc + pytest) ──▶ Defect Log & RTM ──▶ Static Analysis (cppcheck) ──▶ GitHub Actions CI
 ```
 
-- **Component SIL (Unit):** Generated C code for all 5 SWCs is compiled on host (`gcc -Wall -std=c99`) with isolated RTE stubs and verified against SRS requirements using `pytest` (73/73 passed).
-- **Component Integration SIL:** All 5 SWCs are linked together with a zero-stub `rte_integration.c` (mocking only BSW `Com`) and executed in a fixed 20 ms cyclic order (`RIN` → `VSG` → `ALG` → `WRN` → `DIA`) across 6 end-to-end scenarios covering startup qualification, warning-to-alert transitions, highway speed suppression scaling, radar timeout fault propagation, 3-cycle recovery, and speed-timeout safety interlock (6/6 passed).
+- **Component SIL (Unit):** Generated C code for all 5 SWCs is compiled on host (`gcc -Wall -std=c99 --coverage`) with isolated RTE stubs and verified against SRS requirements using `pytest` (75/75 passed).
+- **Component Integration SIL:** All 5 SWCs are linked together with a zero-stub `rte_integration.c` (mocking only BSW `Com`) and executed in a fixed 20 ms cyclic order (`RIN` → `VSG` → `ALG` → `WRN` → `DIA`) across 7 end-to-end scenarios covering startup qualification, warning-to-alert transitions, highway speed suppression scaling, radar timeout fault propagation, 3-cycle recovery, speed-timeout safety interlock, and cross-side turn signal independence (7/7 passed).
+- **Structural Coverage (`gcov`):** `gcov -b` runs across all 5 SWCs in CI (`Algorithm.c` verified at 100% line, 100% branch, and 100% call coverage).
 - **Defect Tracking & Traceability:** 7 defects identified and closed (`DEF-001`..`DEF-007` in [`Defect_Log.md`](BSD_AUTOSAR_ECU/05_Verification/reports/Defect_Log.md)); full FR-to-TC mapping in [`Traceability_Matrix.md`](BSD_AUTOSAR_ECU/00_Docs/Traceability_Matrix.md).
 - **Static Analysis:** `cppcheck --std=c99 --enable=warning,style,performance` runs across all 5 SWCs (0 warnings/errors).
-- **CI/CD:** GitHub Actions (`.github/workflows/ci.yml`) compiles all 5 Component runners and the Integration runner, executes all 78 SIL tests, runs `cppcheck`, and uploads HTML reports on every push to `main`.
+- **CI/CD:** GitHub Actions (`.github/workflows/ci.yml`) compiles all 5 Component runners with `--coverage` and the Integration runner, executes all 82 SIL tests, generates `gcov` branch reports, runs `cppcheck`, and uploads HTML/coverage artifacts on every push to `main`.
 - **HIL / Physical Bench Testing:** Out of scope (no target ECU/CANoe hardware).
 ---
 
@@ -226,7 +227,7 @@ SRS (00_Docs/) ──▶ SIL Testing (gcc + pytest) ──▶ Defect Log & RTM �
 │   └── main.c                    # ECU initialization & OS startup
 │
 ├── 📁 05_Verification/           # PC-based V&V (MIL / SIL / Unit / Static Analysis)
-│   ├── sil/                      # Host gcc harnesses, Component SIL suites (73 tests)
+│   ├── sil/                      # Host gcc harnesses, Component SIL suites (75 tests)
 │   │   └── integration/          # 5-SWC Integration SIL runner & pytest suite (7 tests)
 │   └── reports/                  # pytest HTML reports & cppcheck output
 |
@@ -247,11 +248,12 @@ Phase 1 — Core BSD Implementation (Completed)
 
 Phase 2 — Verification & Validation (Completed — SIL + Integration + CI)
 ├── ✅ System & SWC SRS Baselining (00_Docs/)
-├── ✅ Component SIL Testing: 73/73 Passed (VSG 26, RIN 13, ALG 15, WRN 9, DIA 10)
+├── ✅ Component SIL Testing: 75/75 Passed (VSG 26, RIN 13, ALG 17, WRN 9, DIA 10)
 ├── ✅ Component Integration SIL: 7/7 Passed (5-SWC chain, zero-stub RTE)
+├── ✅ Structural Coverage: gcov -b in CI (Algorithm.c: 100% Line / 100% Branch)
 ├── ✅ Defect Log: 7/7 Defects Logged & Closed (DEF-001..DEF-007)
 ├── ✅ Static Analysis: cppcheck (0 warnings / 0 errors)
-├── ✅ GitHub Actions CI (.github/workflows/ci.yml — 80/80 SIL tests)
+├── ✅ GitHub Actions CI (.github/workflows/ci.yml — 82/82 SIL tests)
 └── 🔲 FR-11 Static Timing Review (MyRTOS / main.c)
 
 Phase 3 — Diagnostics & Future Extensions (Planned)

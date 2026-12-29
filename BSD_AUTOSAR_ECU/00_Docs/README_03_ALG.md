@@ -175,6 +175,8 @@ Underlying type `uint8`. Boolean types shall not be used.
 | ALG-TC-08 | Fault Injection | Left `RADAR_FAIL` while Right valid at `1.5 m` | Left `BSD_CLEAR`, Right `BSD_WARNING` | ALG-FR-02, ALG-FR-03 |
 | ALG-TC-09 | Fault Injection | `TurnSignal_Status = SIGNAL_FAIL` with `TURN_LEFT` & Left object at `1.5 m` | Left stays `BSD_WARNING` (no `BSD_ALERT`), Right `BSD_CLEAR` | ALG-FR-12 |
 | ALG-TC-10 | State Transition (Negative) | (a) Right object at `2.0 m` (Left `5.0 m`), `TURN_OFF` → `TURN_LEFT`; (b) Left object at `2.0 m` (Right `5.0 m`), `TURN_OFF` → `TURN_RIGHT` (`SIGNAL_OK`) | Object side stays `BSD_WARNING` (no `BSD_ALERT`); clear side stays `BSD_CLEAR` in both directions | ALG-FR-02, ALG-FR-06 |
+| ALG-TC-11 | Fault Injection | Right `RADAR_FAIL` with distance `1.5 m` while Left valid at `1.5 m` | Right `BSD_CLEAR`, Left `BSD_WARNING` | ALG-FR-02, ALG-FR-03 |
+| ALG-TC-12 | Fault Injection | `TurnSignal_Status = SIGNAL_FAIL` with `TURN_RIGHT` & Right object at `1.5 m` | Right stays `BSD_WARNING` (no `BSD_ALERT`), Left `BSD_CLEAR` | ALG-FR-12 |
 
 ---
 

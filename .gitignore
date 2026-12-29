@@ -17,6 +17,9 @@ slprj/
 *.bin
 *.hex
 *.map
+*.gcno
+*.gcda
+*.gcov
 
 # === STM32CubeIDE ===
 Debug/
