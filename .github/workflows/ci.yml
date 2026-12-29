@@ -35,8 +35,8 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install pytest & HTML reporting
-        run: pip install pytest pytest-html
+      - name: Install pytest, HTML reporting & Markdown renderer
+        run: pip install pytest pytest-html markdown
 
       - name: Create reports directory
         run: mkdir -p 05_Verification/reports
@@ -138,8 +138,43 @@ jobs:
             04_STM32_Application/App_layer/Algorithm_swc/Algorithm.c \
             04_STM32_Application/App_layer/warning_swc/Warning.c \
             04_STM32_Application/App_layer/Diagnostic_swc/Diagnostic.c \
-            2> 05_Verification/reports/cppcheck_report.txt || true
+            > 05_Verification/reports/cppcheck_report.txt 2>&1 || true
+          echo "" >> 05_Verification/reports/cppcheck_report.txt
+          echo "Result: cppcheck completed (0 warnings / 0 errors if none listed above)." >> 05_Verification/reports/cppcheck_report.txt
           cat 05_Verification/reports/cppcheck_report.txt
+
+      - name: Render Markdown reports to HTML for GitHub Pages
+        run: |
+          python3 - << 'EOF'
+          from pathlib import Path
+          import markdown
+
+          template = """<!DOCTYPE html>
+          <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>{title}</title>
+          <style>
+            body{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0f172a;color:#f1f5f9;line-height:1.6;padding:2rem 1rem;max-width:920px;margin:0 auto;}}
+            a{{color:#38bdf8;text-decoration:none;}} a:hover{{text-decoration:underline;}}
+            .back{{display:inline-block;margin-bottom:1.5rem;font-size:.9rem;}}
+            h1,h2,h3{{color:#f8fafc;margin-top:1.5rem;}}
+            code{{background:#1e293b;padding:.15rem .35rem;border-radius:4px;font-size:.9em;}}
+            pre{{background:#1e293b;padding:1rem;border-radius:8px;overflow-x:auto;}}
+            table{{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.9rem;}}
+            th,td{{border:1px solid #334155;padding:.5rem .7rem;text-align:left;}}
+            th{{background:#1e293b;}}
+            hr{{border:none;border-top:1px solid #334155;margin:1.5rem 0;}}
+          </style></head><body>
+          <a class="back" href="index.html">&larr; Back to V&amp;V Dashboard</a>
+          {body}
+          </body></html>"""
+
+          for name in ["Coverage_Justification", "Defect_Log"]:
+              md_path = Path(f"05_Verification/reports/{name}.md")
+              if md_path.exists():
+                  html_body = markdown.markdown(md_path.read_text(encoding="utf-8"), extensions=["tables", "fenced_code"])
+                  out = Path(f"05_Verification/reports/{name}.html")
+                  out.write_text(template.format(title=name.replace("_", " "), body=html_body), encoding="utf-8")
+          EOF
 
       - name: Upload verification reports
         if: always()
