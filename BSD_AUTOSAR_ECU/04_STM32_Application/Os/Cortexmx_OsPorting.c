@@ -26,15 +26,22 @@ void UsageFault_Handler(void){
 
 void SysTick_Handler(void)
 {
-	Systick_LED^=1;
-	if ((uint32)OS_Control.CurrentTask->Current_PSP < OS_Control.CurrentTask->_E_PSP_Task)
+	uint32 current_psp = 0U;
+
+	Systick_LED ^= 1U;
+	if ((OS_Control.OSmodeID == OsRunning) && (OS_Control.CurrentTask != NULL_PTR))
 	{
-		MyRTOS_StackOverflowHook(OS_Control.CurrentTask);
+		/* Read live PSP (not stale saved Current_PSP) and verify stack canary */
+		OS_GET_PSP(current_psp);
+		if ((current_psp <= OS_Control.CurrentTask->_E_PSP_Task) ||
+		    (*(uint32 *)OS_Control.CurrentTask->_E_PSP_Task != OS_STACK_CANARY))
+		{
+			MyRTOS_StackOverflowHook(OS_Control.CurrentTask);
+		}
 	}
 
 	/* counts waiting tasks, rebuilds the queue, decides, triggers PendSV if needed */
 	MYRTOS_Update_TasksWaitingTime();
-
 }
 __attribute__ ((naked)) void SVC_Handler(void)
 {
@@ -46,19 +53,42 @@ __attribute__ ((naked)) void SVC_Handler(void)
 
 
 }
-void HW_Init()
+/*
+ * Launch the very first task by exception return from SVC (Handler mode).
+ * r0 = first task's initial PSP (pointing to saved r4-r11)
+ * r1 = top of MSP to reclaim Start_OS's call frame
+ * Portable across Cortex-M3 and Cortex-M4.
+ */
+__attribute__ ((naked)) void OS_LaunchFirstTask(uint32 *first_psp, uint32 msp_top)
 {
-	__NVIC_SetPriority(PendSV_IRQn,15);
+	(void)first_psp;
+	(void)msp_top;
+	__asm volatile(
+		"ldmia r0!, {r4-r11}     \n\t"
+		"msr   psp, r0           \n\t"
+		"msr   msp, r1           \n\t"
+		"movs  r0, #0x03         \n\t"  /* CONTROL: nPRIV=1 (unprivileged), SPSEL=1 (PSP) */
+		"msr   control, r0       \n\t"
+		"isb                     \n\t"
+		"ldr   lr, =0xFFFFFFFD   \n\t"  /* EXC_RETURN: Thread mode, PSP, basic frame */
+		"bx    lr                \n\t"
+	);
+}
+
+void HW_Init(void)
+{
+	__NVIC_SetPriority(PendSV_IRQn, 15);
+	/* Keep SVC slightly higher priority than PendSV so SVC completes before context switch */
+	__NVIC_SetPriority(SVCall_IRQn, 14);
 }
 
 void trigger_OS_PendSV(void)
 {
-	SCB->ICSR |=SCB_ICSR_PENDSVSET_Msk;
-
+	SCB->ICSR |= SCB_ICSR_PENDSVSET_Msk;
 }
-void Start_Ticker( )
-{
 
+void Start_Ticker(void)
+{
 	Systick_Config(8000);
 }
 

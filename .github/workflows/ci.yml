@@ -308,3 +308,76 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  stm32-target-compile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ARM GCC toolchain
+        run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi
+
+      - name: Cross-compile and link full STM32F103C6 firmware (BSD_ECU.elf)
+        run: |
+          mkdir -p /tmp/bsd_arm_obj
+          INCS=(
+            -I 04_STM32_Application
+            -I 04_STM32_Application/App_layer
+            -I 04_STM32_Application/App_layer/RadarInput_swc
+            -I 04_STM32_Application/App_layer/VehicleSignal_swc
+            -I 04_STM32_Application/App_layer/Algorithm_swc
+            -I 04_STM32_Application/App_layer/warning_swc
+            -I 04_STM32_Application/App_layer/Diagnostic_swc
+            -I 04_STM32_Application/Rte
+            -I 04_STM32_Application/BSW
+            -I 04_STM32_Application/BSW/Com
+            -I 04_STM32_Application/BSW/PduR
+            -I 04_STM32_Application/BSW/canif
+            -I 04_STM32_Application/Mcal
+            -I 04_STM32_Application/Mcal/Can
+            -I 04_STM32_Application/Mcal/Dio
+            -I 04_STM32_Application/Mcal/Mcu
+            -I 04_STM32_Application/Mcal/Port
+            -I 04_STM32_Application/Mcal/includes
+            -I 04_STM32_Application/Os/inc
+            -I 04_STM32_Application/Os/inc/Systick
+          )
+          SRCS=(
+            04_STM32_Application/startup_stm32f103c6tx.s
+            04_STM32_Application/main.c
+            04_STM32_Application/App_layer/RadarInput_swc/RadarInput.c
+            04_STM32_Application/App_layer/VehicleSignal_swc/VehicleSignals.c
+            04_STM32_Application/App_layer/Algorithm_swc/Algorithm.c
+            04_STM32_Application/App_layer/warning_swc/Warning.c
+            04_STM32_Application/App_layer/Diagnostic_swc/Diagnostic.c
+            04_STM32_Application/BSW/Com/Com.c
+            04_STM32_Application/BSW/PduR/PduR.c
+            04_STM32_Application/BSW/canif/CanIf.c
+            04_STM32_Application/BSW/canif/CanIf_Cfg.c
+            04_STM32_Application/Mcal/Can/Can.c
+            04_STM32_Application/Mcal/Can/Can_Cfg.c
+            04_STM32_Application/Mcal/Dio/Dio.c
+            04_STM32_Application/Mcal/Mcu/Mcu.c
+            04_STM32_Application/Mcal/Port/Port.c
+            04_STM32_Application/Mcal/Port/Port_Cfg.c
+            04_STM32_Application/Rte/Rte.c
+            04_STM32_Application/Os/Cortexmx_OsPorting.c
+            04_STM32_Application/Os/MyRtos_FIFO.c
+            04_STM32_Application/Os/OS.c
+            04_STM32_Application/Os/Os_Cfg.c
+            04_STM32_Application/Os/Scheduler.c
+            04_STM32_Application/Os/inc/Systick/Systick.c
+          )
+          OBJS=()
+          for src in "${SRCS[@]}"; do
+            base="$(basename "$src")"
+            out="/tmp/bsd_arm_obj/${base%.*}.o"
+            arm-none-eabi-gcc -c -mcpu=cortex-m3 -mthumb -std=gnu99 -ffunction-sections -fdata-sections "${INCS[@]}" "$src" -o "$out"
+            OBJS+=("$out")
+            echo "[OK] $src"
+          done
+          arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -nostdlib -Wl,--gc-sections \
+            -T 04_STM32_Application/STM32F103C6TX_FLASH.ld \
+            "${OBJS[@]}" -o /tmp/bsd_arm_obj/BSD_ECU.elf
+          arm-none-eabi-size /tmp/bsd_arm_obj/BSD_ECU.elf

@@ -5,7 +5,7 @@
  */
 
 #include "Std_Types.h"
-#include "com/Com.h"
+#include "Com/Com.h"
 #include "Rte.h"
 
 /* ========================================================================== */

@@ -26,5 +26,10 @@ void ShutdownOS(StatusType Error);
 
 StatusType GetTaskState(TaskType   TaskID,TaskStateRefType State );
 
+/* ---- OSEK Event services ---- */
+StatusType SetEvent(TaskType TaskID, EventMaskType Mask);
+StatusType ClearEvent(EventMaskType Mask);
+StatusType GetEvent(TaskType TaskID, EventMaskRefType Event);
+StatusType WaitEvent(EventMaskType Mask);
 
 #endif /* INC_OS_H_ */

@@ -140,5 +140,6 @@ Set and cleared by software to control the division factor of the AHB clock.
 
 #define RCC_APB1ENR_CAN1ENABLE                   (0x1UL << 25U)            /*!< CAN1 clock enable */
 #define RCC_APB2ENR_AFIOENABLE                  	(0x1UL <<0U)
+#define RCC_APB2ENR_IOPAENABLE                   (0x1UL << 2U)             /*!< GPIOA clock enable */
 
 #endif /* REG_ESYS_RCC_H_ */

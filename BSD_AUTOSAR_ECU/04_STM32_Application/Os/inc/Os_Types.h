@@ -20,6 +20,10 @@ typedef uint8 ResourceType;
 typedef uint8 AppModeType;
 #define OSDEFAULTAPPMODE ((AppModeType)0)
 
+/* ---- OSEK Events ---- */
+typedef uint32 EventMaskType;
+typedef EventMaskType* EventMaskRefType;
+
 /* ---- Error codes: E_OK + the OSEK standard set + AUTOSAR extras ---- */
 //#define E_OK               0x00      /* No error or successful operation				 */
 #define E_OS_ACCESS       		0x01   /* no right / wrong resource usage /Access denied */

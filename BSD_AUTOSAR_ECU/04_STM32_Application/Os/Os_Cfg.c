@@ -22,7 +22,7 @@ extern void task3(void);
 extern void MyRtos_IDLE_Task(void);
 
 const TaskConfig_t TaskConfigTable[] ={
-        { MyRtos_IDLE_Task, 300,  255, "IdleTask", 1, TASK_BASIC,    1  ,FULL_PREEMPTIVE },
+        { MyRtos_IDLE_Task, 304,  255, "IdleTask", 1, TASK_BASIC,    1  ,FULL_PREEMPTIVE },
         { task1,            1024, 5,   "task_1",   1, TASK_EXTENDED, 1  ,FULL_PREEMPTIVE },
         { task2,            1024, 3,   "task_2",   1, TASK_EXTENDED, 1 	,NON_PREEMPTIVE  },
         { task3,            1024, 4,   "task_3",   1, TASK_BASIC,    3  ,FULL_PREEMPTIVE },

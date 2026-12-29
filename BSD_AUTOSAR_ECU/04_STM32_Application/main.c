@@ -8,13 +8,11 @@
 
 #include "Std_Types.h"
 
-#include "RCC/Rcc.h"
 #include "Port.h"
 #include "Dio.h"
 #include "Mcu.h"
 #include "Systick.h"
-#include "Gpt/Gpt.h"
-#include "can/Can.h"
+#include "Can/Can.h"
 #include "canif/CanIf.h"
 #include "PduR/PduR.h"
 #include "Com/Com.h"
@@ -116,7 +114,7 @@ int main(void)
 
     /* 1. Initialize MCU and Ports */
     std_ret = Mcu_InitClock(HSI);
-    Rcc_GpioA_Enable();
+    RCC_REG->APB2ENR |= RCC_APB2ENR_IOPAENABLE;
     std_ret = STK_voidInit(CPU_CLK_AHB);
     Port_Init(&Port_Config);
 

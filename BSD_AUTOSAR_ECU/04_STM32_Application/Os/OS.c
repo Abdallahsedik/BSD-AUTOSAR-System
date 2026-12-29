@@ -9,173 +9,81 @@
 #include "MyRtos_FIFO.h"
 
 Task_ref TasksPool[MAX_TASKS];
-extern FIFO_Buf_t READY_QUEUE ;
-extern Task_ref * READY_QUEUE_FIFO[];
+extern FIFO_Buf_t READY_QUEUE;
+extern Task_ref *READY_QUEUE_FIFO[];
 
 /* internal helper: TaskType -> TCB */
-static Task_ref* Os_GetTask(TaskType TaskID)
+Task_ref* Os_GetTask(TaskType TaskID)
 {
 	uint8 i;
 	if (TaskID == INVALID_TASK)
 	{
 		return NULL_PTR;
 	}
-	for (i = 0; i < OS_Control.NoOfActiveTasks; i++)
+	for (i = 0U; i < OS_Control.NoOfActiveTasks; i++)
 	{
 		if (OS_Control.OSTasks[i]->TaskID == TaskID)
+		{
 			return OS_Control.OSTasks[i];   /* pointer moves, ID travels with it */
+		}
 	}
 	return NULL_PTR;
 }
 
 StatusType ActivateTask(TaskType TaskID)
 {
-
-	Task_ref * Task =Os_GetTask(TaskID);
-	/*  NULL check */
-	if (Task == NULL_PTR)
+	/* Before Start_OS or inside an ISR (Handler mode), execute directly in privileged mode */
+	if ((__get_IPSR() != 0U) || (OS_Control.OSmodeID != OsRunning))
 	{
-		return E_OS_ID;
+		return Os_ActivateTask_Internal(TaskID);
 	}
 
-	else if (Task->TaskState != SUSPENDED)
-	{
-		if (Task->TaskClass == TASK_BASIC && Task->ActivationCount < Task->MaxActivations)
-		{
-			Task->ActivationCount++;      /* remember it, runs again after it terminates */
-			return E_OK;
-		}
-		return E_OS_LIMIT;	}
-	else
-	{
-		if(MyRTOS_Create_TaskStack(Task) !=E_OK)
-		{
-			return E_OS_STACKFAULT;
-		}
-		else
-		{
-			Task->ActivationCount = 1;  /* first activation */
-		}
-	}
-	Task->TaskState = READY;
-
-	if(__get_IPSR() !=0u)
-	{		/*handler mode*/
-		/*we are in Handler mode/privileged  */
-		MYRTOS_Update_Sch_teble();
-
-		if (OS_Control.OSmodeID == OsRunning)
-		{
-			Decide_whatNext();
-			trigger_OS_PendSV();   /*now we will trigger pendsv */
-		}
-
-
-	}
-	else
-	{		/*thread mode */
-		/*update sch. table
-		 * svc interrupt/ handler (update ready queue)
-		 * set pendsv (decide what next (dequeue) ,then switch context)
-		 * */
-		MYRTOS_OS_SVC_Set(SVC_Activatetask);
-	}
-
-
-	return E_OK;
+	/* From unprivileged Thread mode, route atomically through SVC */
+	return OS_SVC_Call(SVC_Activatetask, (uint32)TaskID, 0U);
 }
 
 StatusType TerminateTask(void)
 {
-	Task_ref* Task = OS_Control.CurrentTask;
+	StatusType status;
 
-	if (__get_IPSR() != 0u)        /* task level only, not from an ISR */
+	if (__get_IPSR() != 0U)        /* task level only, not from an ISR */
 	{
 		return E_OS_CALLEVEL;
 	}
-	else if (Task == NULL_PTR)
-	{		return E_OS_STATE;
+	if (OS_Control.CurrentTask == NULL_PTR)
+	{
+		return E_OS_STATE;
 	}
-	//	if (T->HeldRes != NULL_PTR)    /*  may not terminate holding a resource */
-	//		return E_OS_RESOURCE;
 
-	Task->TaskState = SUSPENDED;
-	MYRTOS_OS_SVC_Set(SVC_terminateTask);
+	/* State transition, resource check, and rescheduling happen atomically inside SVC */
+	status = OS_SVC_Call(SVC_terminateTask, 0U, 0U);
+	if (status != E_OK)
+	{
+		/* e.g. E_OS_RESOURCE when task still holds a resource — return error to caller */
+		return status;
+	}
 
 	/* ===== OSEK: this point is unreachable on success =====
 	 * (next activation gets a fresh stack frame). If we get here,
-	 * no context switch happened = kernel bug. Fail loudly: */
-	//    ErrorHook(E_OS_ILLEGAL);
-	__disable_irq();
+	 * no context switch happened = kernel bug. Fail via privileged SVC: */
+	ShutdownOS(E_OS_ILLEGAL);
 	while (1);
 }
 
-
-
 StatusType TaskWait(TaskType TaskID, uint32 NoTicks)
 {
-	Task_ref* Task = Os_GetTask(TaskID);
-
-	/* unknown task ID  */
-	if (Task == NULL_PTR)
-	{
-		return E_OS_ID;
-	}else if (__get_IPSR() != 0u)
+	if (__get_IPSR() != 0U)
 	{
 		/* an ISR can never block — there is no task context to suspend */
 		return E_OS_CALLEVEL;
 	}
-	else if (OS_Control.OSmodeID != OsRunning)
+	if (OS_Control.OSmodeID != OsRunning)
 	{
 		/* services are only valid between StartOS and ShutdownOS */
 		return E_OS_CALLEVEL;
 	}
-	else if (NoTicks == 0u)
-	{
-		/* parameter out of range */
-		return E_OS_VALUE;
-	}
-	else if(Task ==IDLE_Task)
-	{
-		/* the idle task must NEVER wait */
-		return E_OS_STATE;
-	}
-	else if (Task->TaskClass != TASK_EXTENDED)
-	{
-		return E_OS_ACCESS;
-	}
 
-
-
-	if (Task == OS_Control.CurrentTask)
-	{
-		/*========== branch 1: block MYSELF ==========*/
-		Task->TimingWaiting.Blocking    = Enable;
-		Task->TimingWaiting.Ticks_Count = NoTicks;
-		Task->TaskState = WAITING;                 /* freeze */
-
-		MYRTOS_OS_SVC_Set(SVC_terminateTask);   /* switch away immediately */
-
-		return E_OK;
-	}
-
-	/*========== branch 2: block ANOTHER task ==========*/
-	if (Task->TaskState != READY)
-	{
-		return E_OS_STATE;   /* must sit in the queue */
-	}
-	else
-	{
-		Task->TimingWaiting.Blocking    = Enable;
-		// Task Should be blocked
-		Task->TimingWaiting.Ticks_Count = NoTicks;
-		Task->TaskState = WAITING;
-	}
-	/* rebuild ready queue via syscall (drops the task we just blocked).
-	 * No context switch needed — the RUNNING task keeps the CPU. */
-	MYRTOS_OS_SVC_Set(SVC_TaskWaitingTime);
-
-	return E_OK;
+	return OS_SVC_Call(SVC_TaskWaitingTime, (uint32)TaskID, NoTicks);
 }
 
 StatusType Os_Delay(uint32 NoTicks)
@@ -187,30 +95,28 @@ StatusType Os_Delay(uint32 NoTicks)
 	return TaskWait(OS_Control.CurrentTask->TaskID, NoTicks);
 }
 
-
-StatusType GetTaskState(TaskType  TaskID, TaskStateRefType State)
+StatusType GetTaskState(TaskType TaskID, TaskStateRefType State)
 {
 	Task_ref* Task = Os_GetTask(TaskID);
-	/* unknown task ID  */
-	if (Task == NULL_PTR || State == NULL)
+	if ((Task == NULL_PTR) || (State == NULL_PTR))
 	{
 		return E_OS_ID;
 	}
-	else
-	{
-		* State = Task->TaskState;
-		return E_OK;
-
-	}
-
+	*State = Task->TaskState;
+	return E_OK;
 }
 
 StatusType Start_OS(void)
 {
-
-	uint8 iterator=0;
+	uint8 iterator = 0U;
 	StatusType Error_Status = E_OK;
-	/*os init */
+
+	if (NumberOfConfiguredTasks > MAX_TASKS)
+	{
+		return E_OS_LIMIT;
+	}
+
+	/* os init */
 	OS_Control.OSmodeID = OSsuspend;
 	Error_Status = MYRTOS_Create_MainStack();
 	if (Error_Status != E_OK)
@@ -221,32 +127,33 @@ StatusType Start_OS(void)
 	if (FIFO_init(&READY_QUEUE, READY_QUEUE_FIFO, MAX_TASKS) != FIFO_NO_ERROR)
 	{
 		__disable_irq();
-		while(1);
+		while (1);
 	}
 
-	/*create tasks from config table in os_cfg*/
-	for (iterator = 0; iterator < NumberOfConfiguredTasks; iterator++)
+	/* create tasks from config table in os_cfg */
+	for (iterator = 0U; iterator < NumberOfConfiguredTasks; iterator++)
 	{
 		Task_ref* NewTask = &TasksPool[iterator];
 
 		strcpy(NewTask->TaskName, TaskConfigTable[iterator].TaskName);
-		NewTask->priority    = TaskConfigTable[iterator].Priority;
-		NewTask->p_TaskEntry = TaskConfigTable[iterator].TaskEntry;
-		NewTask->Stack_Size  = TaskConfigTable[iterator].StackSize;
-		NewTask->TaskClass 	 = TaskConfigTable[iterator].Class;
-		NewTask->SchedType   = TaskConfigTable[iterator].SchedType;
-		if(NewTask->TaskClass ==TASK_BASIC)
+		NewTask->priority     = TaskConfigTable[iterator].Priority;
+		NewTask->p_TaskEntry  = TaskConfigTable[iterator].TaskEntry;
+		NewTask->Stack_Size   = TaskConfigTable[iterator].StackSize;
+		NewTask->TaskClass    = TaskConfigTable[iterator].Class;
+		NewTask->SchedType    = TaskConfigTable[iterator].SchedType;
+		NewTask->HeldResCount = 0U;
+		NewTask->HeldResHead  = NULL_PTR;
+		NewTask->Restarted    = 0U;
+
+		if (NewTask->TaskClass == TASK_BASIC)
 		{
-			NewTask->MaxActivations= TaskConfigTable[iterator].MaxActivations;
+			NewTask->MaxActivations = TaskConfigTable[iterator].MaxActivations;
 		}
 		else
 		{
-			/*extended task 1 activation */
-			NewTask->MaxActivations= 1;
-
+			/* extended task 1 activation */
+			NewTask->MaxActivations = 1U;
 		}
-
-
 
 		Error_Status = MYRTOS_Create_task(NewTask);
 		if (Error_Status != E_OK)
@@ -254,21 +161,20 @@ StatusType Start_OS(void)
 			return Error_Status;
 		}
 
-		if (TaskConfigTable[iterator].AutoStart)
+		if (TaskConfigTable[iterator].AutoStart != 0U)
 		{
-			ActivateTask(NewTask->TaskID);
+			(void)ActivateTask(NewTask->TaskID);
 		}
-
-
 	}
+
 	/*----------------------------------------------------------------------*/
-	/*start os sequence  */
-	OS_Control.OSmodeID=OsRunning;
-	/*set default task (current task =idle task*/
+	/* start os sequence */
+	OS_Control.OSmodeID = OsRunning;
+	/* set default task (current task = idle task) */
 	OS_Control.CurrentTask = IDLE_Task;
 	OS_Control.CurrentTask->TaskState = RUNNING;
 
-	MYRTOS_Update_Sch_teble();   /* build the  Ready Queue */
+	MYRTOS_Update_Sch_teble();   /* build the Ready Queue */
 	Decide_whatNext();
 	if (OS_Control.NextTask != NULL_PTR)
 	{
@@ -276,94 +182,108 @@ StatusType Start_OS(void)
 		OS_Control.NextTask = NULL_PTR;
 	}
 
-	/*start ticker 1 ms*/
-	HW_Init();/*privilage*/
-	Start_Ticker();/*privilage*/
+	/* start ticker 1 ms */
+	HW_Init();        /* privileged */
+	Start_Ticker();   /* privileged */
 
-	OS_SET_PSP(OS_Control.CurrentTask->Current_PSP);
-	/*switch thread mode sp from msp to psp  */
-	OS_SWITCH_SP_TO_PSP;
+	/* Launch the first task via SVC exception return (fixes C4) */
+	MYRTOS_OS_SVC_Set(SVC_StartOS);
 
-	OS_SWITCH_TO_UNPRIVILEGED;
-
-	OS_Control.CurrentTask->p_TaskEntry();
-
-	return E_OK;
+	/* Unreachable on success */
+	ShutdownOS(E_OS_ILLEGAL);
+	return E_OS_ILLEGAL;
 }
-
-
-
 
 StatusType GetResource(Resource_t* Res)
 {
-	if (Res == NULL_PTR || OS_Control.CurrentTask == NULL_PTR)
-		return E_OS_ID;
-
-
-	/*check if the task is the owner of the resource */
-	if (Res->Owner == OS_Control.CurrentTask)
+	if ((__get_IPSR() != 0U) || (OS_Control.OSmodeID != OsRunning))
 	{
-		return E_OS_STATE;
+		return Os_GetResource_Internal(Res);
 	}
-
-
-	if (Res->Owner != NULL_PTR)
-	{
-		return E_OS_STATE;
-	}
-
-	/*Ceiling Priority*/
-	Res->Owner = OS_Control.CurrentTask;
-	Res->PreviousPriority = OS_Control.CurrentTask->priority;
-
-	if (OS_Control.CurrentTask->priority > Res->CeilingPriority)
-	{
-		OS_Control.CurrentTask->priority = Res->CeilingPriority;
-	}
-
-	return E_OK;
+	return OS_SVC_Call(SVC_AquireMutex, (uint32)Res, 0U);
 }
+
 StatusType ReleaseResource(Resource_t* Res)
 {
-	if (Res == NULL_PTR || Res->Owner != OS_Control.CurrentTask)
-		return E_OS_STATE;
-
-	/* recovre the orignal priority for the task */
-	OS_Control.CurrentTask->priority = Res->PreviousPriority;
-	Res->Owner = NULL_PTR;
-
-
-	MYRTOS_OS_SVC_Set(SVC_ReleaseMutex);
-
-	return E_OK;
+	if ((__get_IPSR() != 0U) || (OS_Control.OSmodeID != OsRunning))
+	{
+		return Os_ReleaseResource_Internal(Res);
+	}
+	return OS_SVC_Call(SVC_ReleaseMutex, (uint32)Res, 0U);
 }
-
-
 
 void ShutdownOS(StatusType Error)
 {
-	OS_Control.OSmodeID=OSsuspend;
-	Stop_Ticker();
-	__disable_irq();
-	while(1);
-
+	(void)Error;
+	if (__get_IPSR() != 0U)
+	{
+		__disable_irq();
+		OS_Control.OSmodeID = OSsuspend;
+		Stop_Ticker();
+		while (1);
+	}
+	else
+	{
+		/* Route through privileged SVC when called from unprivileged task (fixes C5) */
+		MYRTOS_OS_SVC_Set(SVC_ShutdownOS);
+		while (1);
+	}
 }
+
 StatusType Schedule(void)
 {
-	if (__get_IPSR() != 0u)
+	if (__get_IPSR() != 0U)
 	{
-		return E_OS_CALLEVEL;   /* cant called from ISR */
+		return E_OS_CALLEVEL;   /* can't be called from ISR */
+	}
+	if (OS_Control.OSmodeID != OsRunning)
+	{
+		return E_OS_CALLEVEL;
 	}
 
-	if (OS_Control.CurrentTask->SchedType != NON_PREEMPTIVE)
-	{
-		return E_OS_CALLEVEL;   /*  API for  Non-Preemptive tasks only  */
-	}
-
-	MYRTOS_OS_SVC_Set(SVC_Schedule);
-
-	return E_OK;
+	return OS_SVC_Call(SVC_Schedule, 0U, 0U);
 }
 
+StatusType SetEvent(TaskType TaskID, EventMaskType Mask)
+{
+	if ((__get_IPSR() != 0U) || (OS_Control.OSmodeID != OsRunning))
+	{
+		return Os_SetEvent_Internal(TaskID, Mask);
+	}
+	return OS_SVC_Call(SVC_SetEvent, (uint32)TaskID, (uint32)Mask);
+}
 
+StatusType ClearEvent(EventMaskType Mask)
+{
+	if (__get_IPSR() != 0U)
+	{
+		return E_OS_CALLEVEL;
+	}
+	if (OS_Control.OSmodeID != OsRunning)
+	{
+		return E_OS_CALLEVEL;
+	}
+	return OS_SVC_Call(SVC_ClearEvent, (uint32)Mask, 0U);
+}
 
+StatusType GetEvent(TaskType TaskID, EventMaskRefType Event)
+{
+	if ((__get_IPSR() != 0U) || (OS_Control.OSmodeID != OsRunning))
+	{
+		return Os_GetEvent_Internal(TaskID, Event);
+	}
+	return OS_SVC_Call(SVC_GetEvent, (uint32)TaskID, (uint32)Event);
+}
+
+StatusType WaitEvent(EventMaskType Mask)
+{
+	if (__get_IPSR() != 0U)
+	{
+		return E_OS_CALLEVEL;
+	}
+	if (OS_Control.OSmodeID != OsRunning)
+	{
+		return E_OS_CALLEVEL;
+	}
+	return OS_SVC_Call(SVC_WaitEvent, (uint32)Mask, 0U);
+}
