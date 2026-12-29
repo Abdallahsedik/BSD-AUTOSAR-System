@@ -165,7 +165,7 @@ SRS (00_Docs/) ──▶ SIL Testing (gcc + pytest) ──▶ Defect Log & RTM �
 - **Component SIL (Unit):** Generated C code for all 5 SWCs is compiled on host (`gcc -Wall -std=c99 --coverage`) with isolated RTE stubs and verified against SRS requirements using `pytest` (75/75 passed).
 - **Component Integration SIL:** All 5 SWCs are linked together with a zero-stub `rte_integration.c` (mocking only BSW `Com`) and executed in a fixed 20 ms cyclic order (`RIN` → `VSG` → `ALG` → `WRN` → `DIA`) across 7 end-to-end scenarios covering startup qualification, warning-to-alert transitions, highway speed suppression scaling, radar timeout fault propagation, 3-cycle recovery, speed-timeout safety interlock, and cross-side turn signal independence (7/7 passed).
 - **Structural Coverage (`gcov`):** `gcov -b` runs across all 5 SWCs in CI — 4/5 at 100% raw line/branch/call (`RadarInput.c`, `Algorithm.c`, `Warning.c`, `Diagnostic.c`), and `VehicleSignals.c` at 92.94% line / 95.35% branch with both uncovered branches justified as unreachable defensive `default:` clauses in [`Coverage_Justification.md`](BSD_AUTOSAR_ECU/05_Verification/reports/Coverage_Justification.md).
-- **Defect Tracking & Traceability:** 7 defects identified and closed (`DEF-001`..`DEF-007` in [`Defect_Log.md`](BSD_AUTOSAR_ECU/05_Verification/reports/Defect_Log.md)); full FR-to-TC mapping in [`Traceability_Matrix.md`](BSD_AUTOSAR_ECU/00_Docs/Traceability_Matrix.md).
+- **Defect Tracking & Traceability:** 11 defects tracked — 7 closed (`DEF-001`..`DEF-007`) and 4 open requirement defects from SRS review (`DEF-008`..`DEF-011`) in [`Defect_Log.md`](BSD_AUTOSAR_ECU/05_Verification/reports/Defect_Log.md); full FR-to-TC mapping in [`Traceability_Matrix.md`](BSD_AUTOSAR_ECU/00_Docs/Traceability_Matrix.md).
 - **Static Analysis:** `cppcheck --std=c99 --enable=warning,style,performance` runs across all 5 SWCs (0 warnings/errors).
 - **CI/CD:** GitHub Actions (`.github/workflows/ci.yml`) compiles all 5 Component runners with `--coverage` and the Integration runner, executes all 82 SIL tests, generates `gcov` branch reports, runs `cppcheck`, uploads HTML/coverage artifacts, and deploys rendered HTML reports to [GitHub Pages](https://abdallahsedik.github.io/BSD-AUTOSAR-System/) on every push to `main`.
 - **HIL / Physical Bench Testing:** Out of scope (no target ECU/CANoe hardware).
@@ -252,7 +252,7 @@ Phase 2 — Verification & Validation (Completed — SIL + Integration + CI)
 ├── ✅ Component SIL Testing: 75/75 Passed (VSG 26, RIN 13, ALG 17, WRN 9, DIA 10)
 ├── ✅ Component Integration SIL: 7/7 Passed (5-SWC chain, zero-stub RTE)
 ├── ✅ Structural Coverage: gcov -b in CI (4/5 SWCs 100%; VehicleSignals.c justified in Coverage_Justification.md)
-├── ✅ Defect Log: 7/7 Defects Logged & Closed (DEF-001..DEF-007)
+├── ✅ Defect Log: 7 Closed (DEF-001..DEF-007) · 4 Open Req. Defects (DEF-008..DEF-011)
 ├── ✅ Static Analysis: cppcheck (0 warnings / 0 errors)
 ├── ✅ GitHub Actions CI (.github/workflows/ci.yml — 82/82 SIL tests)
 └── 🔲 FR-11 Static Timing Review (MyRTOS / main.c)
@@ -262,11 +262,11 @@ Phase 3 — Diagnostics & Future Extensions (Planned)
 ├── 🔲 NvM (DTC fault storage)
 └── 🔲 Gear / Steering gating in BSD_Algorithm_SWC
 ```
-### Known Limitations (Planned for v2.0)
-- **Hysteresis at 3.0 m:** Add enter/exit band (`<= 3.0 m` enter, `>= 3.5 m` exit) to prevent warning flicker.
-- **Near-field target (< 0.30 m):** Clamp ultra-close valid returns to `WARNING` instead of raising `RADAR_FAIL`.
-- **Standstill suppression:** Add lower speed threshold (e.g., `10 km/h <= Speed < 100 km/h`) to suppress warnings at `0 km/h`.
-- **Startup diagnostic masking:** Gate `Diagnostic_SWC` with `NOT_TESTED` / debounce during the 3-cycle qualification window.
+### Open Requirement Defects (Tracked in [`Defect_Log.md`](BSD_AUTOSAR_ECU/05_Verification/reports/Defect_Log.md))
+- **`DEF-008` (High / Safety):** Near-field target (`< 0.50 m`, raw `< 50`) raises `RADAR_FAIL` and clears warning instead of clamping to warning.
+- **`DEF-009` (Medium):** No hysteresis at `3.0 m` (`<= 3.0 m` enter, `>= 3.5 m` exit needed to stop flicker).
+- **`DEF-010` (Medium):** All 6 diagnostics report `FAILED` during the first 2 startup cycles before 3-sample qualification.
+- **`DEF-011` (Low / UX):** Standstill warning fires at `0 km/h` (no lower speed threshold, e.g., `10 km/h <= Speed < 100 km/h`).
 ---
 
 ## Author

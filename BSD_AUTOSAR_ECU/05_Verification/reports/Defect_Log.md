@@ -16,6 +16,10 @@
 | **DEF-005** | 2026-12-25 | `BSD_Algorithm_SWC` | `ALG-FR-08` | `test_alg_tc06_highway_suppression_at_100kmh` | Medium | Closed (Verified) |
 | **DEF-006** | 2026-12-25 | `BSD_Algorithm_SWC` | `ALG-FR-03`, `ALG-FR-04`, `ALG-FR-05` | `test_alg_tc01`, `test_alg_tc02`, `test_alg_tc08` | High | Closed (Verified) |
 | **DEF-007** | 2026-12-25 | `BSD_Algorithm_SWC` | `ALG-FR-06`, `ALG-FR-07`, `ALG-FR-12` | `test_alg_tc03`, `test_alg_tc04`, `test_alg_tc05`, `test_alg_tc09` | Critical | Closed (Verified) |
+| **DEF-008** | 2026-12-29 | `BSD_RadarInput_SWC` | `RIN-FR-07`, `FR-01` | Req. Review (`test_rin_tc02` raw `49`) | High | **Open (Req. Defect)** |
+| **DEF-009** | 2026-12-29 | `BSD_Algorithm_SWC` | `ALG-FR-04`, `ALG-FR-05`, `FR-04` | Req. Review (`test_alg_tc01`) | Medium | **Open (Req. Defect)** |
+| **DEF-010** | 2026-12-29 | `BSD_Diagnostic_SWC` | `DIA-FR-01..07`, `FR-15` | Req. Review (`test_int_tc01`) | Medium | **Open (Req. Defect)** |
+| **DEF-011** | 2026-12-29 | `BSD_Algorithm_SWC` | `ALG-FR-08`, `FR-14` | Req. Review (no lower speed bound) | Low | **Open (Req. Defect)** |
 
 
 ---
@@ -70,3 +74,37 @@
 - **Expected:** From `BSD_WARNING`, when `TurnSignal_Status == SIGNAL_OK` and same-side turn signal is active (`TURN_LEFT` / `TURN_RIGHT`), state must transition to `BSD_ALERT`; if deactivated or `SIGNAL_FAIL`, return to `BSD_WARNING` (`ALG-FR-06`, `ALG-FR-07`, `ALG-FR-12`).
 - **Root Cause:** `TurnSignal` and `TurnSignal_Status` logic is not implemented/wired in `Algorithm.slx` (and `BSDState_T.BSD_ALERT` was previously `1` in `bsd.sldd`).
 - **Fix:** Add `TurnSignal` / `TurnSignal_Status` gating in `Left` and `Right` subsystems of `Algorithm.slx`, rebuild `Algorithm.c`, and re-run `test_alg_sil.py`.
+
+---
+
+## Open Requirement Defects (Static Testing / SRS Review)
+
+> The defects below were found by challenging the v1.0 SRS and current behavior during review—the current code matches the baseline SRS, but the baseline requirements themselves introduce safety, stability, or usability flaws planned for v2.0.
+
+### DEF-008: Near-field valid target (`< 0.50 m`) treated as `RADAR_FAIL` and clears warning
+- **Test Level:** Static Testing (SRS Review) / Integration SIL
+- **Severity / Status:** High (Safety) · **Open**
+- **Description:** Any radar sample with raw distance `< 50` (`< 0.50 m`, e.g., `0.30 m` or `0.49 m`) is rejected as out-of-range in `BSD_RadarInput_SWC`, setting `RADAR_FAIL` and clearing any active warning/alert in `BSD_Algorithm_SWC`. *(Note: earlier README text mistakenly stated `0.30 m`; the actual implemented and tested lower bound in `test_rin_tc02` is `0.50 m` / raw `50`.)*
+- **Expected (Proposed v2.0):** Provided sensor status is `OK` and not a CAN timeout (`0xFFFF`), ultra-close valid returns (`< 0.50 m`) should clamp to the closest valid warning distance and keep `BSD_WARNING` / `BSD_ALERT` active rather than suppressing the warning.
+- **Planned Fix:** Update `RIN-FR-07` / `RadarInput.slx`, write a failing TDD test first, regenerate C code, and re-verify.
+
+### DEF-009: Missing hysteresis band at `3.0 m` threshold causes warning flicker
+- **Test Level:** Static Testing (SRS Review)
+- **Severity / Status:** Medium · **Open**
+- **Description:** Distance uses a single hard threshold (`< 3.0 m` active, `>= 3.0 m` clear). A noisy target oscillating between `2.99 m` and `3.01 m` toggles `WARNING → CLEAR → WARNING` every 20 ms cycle and resets `BSD_ALERT` back to `BSD_WARNING`.
+- **Expected (Proposed v2.0):** Apply asymmetric hysteresis—enter warning at `<= 3.0 m`, exit to `BSD_CLEAR` only at `>= 3.5 m`.
+- **Planned Fix:** Update `ALG-FR-04` / `ALG-FR-05` and `Algorithm.slx`, add TDD oscillation test (`2.99 → 3.01 → 3.49 → 3.50`), regenerate C code.
+
+### DEF-010: All 6 diagnostics report `DIAG_EVT_FAILED` on startup before qualification completes
+- **Test Level:** Static Testing (SRS Review) / Integration SIL (`test_int_tc01`)
+- **Severity / Status:** Medium · **Open**
+- **Description:** `BSD_Diagnostic_SWC` uses `DIAG_DEBOUNCE_CNT = 1`, while upstream `RadarInput` and `VehicleSignals` require 3 consecutive valid samples before outputting `OK`. On every key-on, all 6 diagnostic monitors spuriously report `FAILED` for the first 2 cycles (40 ms).
+- **Expected (Proposed v2.0):** Gate diagnostics with `NOT_TESTED` / `INIT` state or a debounce window `>= 3` cycles during startup qualification.
+- **Planned Fix:** Update `DIA` SRS and `Diagnostic.slx` (plus align production debounce target), add TDD startup test.
+
+### DEF-011: No lower speed threshold—BSD warns at standstill (`0 km/h`)
+- **Test Level:** Static Testing (SRS Review)
+- **Severity / Status:** Low (UX) · **Open**
+- **Description:** `ALG-FR-08` only defines an upper highway suppression limit (`>= 100.0 km/h`). At `Vehicle_Speed = 0 km/h` with a nearby object (`2.0 m`), the system still activates `BSD_WARNING` (nuisance alerts in traffic/parking).
+- **Expected (Proposed v2.0):** Define an active speed window (e.g., `10.0 km/h <= Speed < 100.0 km/h`) with documented standstill suppression behavior.
+- **Planned Fix:** Update `FR-14` / `ALG-FR-08` and `Algorithm.slx`, add standstill BVA test (`9.99`, `10.0`, `0.0 km/h`).

@@ -2,7 +2,7 @@
 
 **Project:** 00_PRJ-002 (Blind Spot Detection)  
 **Parent SRS:** `README_00_System.md` (v1.1)  
-**Last Updated:** 2026-12-28  
+**Last Updated:** 2026-12-29  
 
 ---
 
@@ -12,7 +12,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | **FR-01** | `RIN-FR-07`, `RIN-FR-08`, `ALG-FR-04` | `BSD_RadarInput_SWC`, `BSD_Algorithm_SWC` | `rin_tc01`, `rin_tc02`, `rin_tc05`, `alg_tc01`, `alg_tc02` | SIL | `rin_sil_report.html`, `alg_sil_report.html` | **PASS (SIL)** |
 | **FR-02** | `ALG-FR-02`, `ALG-FR-04` | `BSD_Algorithm_SWC` (`RE_Algorithm_Run`) | `alg_tc01`, `alg_tc02` | SIL | `alg_sil_report.html` | **PASS (SIL)** |
-| **FR-03** | `ALG-FR-06`, `ALG-FR-07`, `VSG-FR-10` | `BSD_Algorithm_SWC`, `BSD_VehicleSignals_SWC` | `alg_tc03`, `alg_tc04`, `alg_tc05`, `alg_tc10`, `vsg_tc03` | SIL | `alg_sil_report.html`, `vsg_sil_report.html` | **PASS (SIL)** |
+| **FR-03** | `ALG-FR-06`, `ALG-FR-07`, `VSG-FR-10` | `BSD_Algorithm_SWC`, `BSD_VehicleSignals_SWC` | `alg_tc03`, `alg_tc04`, `alg_tc05`, `alg_tc10` (L/R), `vsg_tc03`, `int_tc07` | SIL + Int | `alg_sil_report.html`, `vsg_sil_report.html`, `ci_sil_report.html` | **PASS (SIL)** |
 | **FR-04** | `ALG-FR-05` | `BSD_Algorithm_SWC` (`RE_Algorithm_Run`) | `alg_tc01`, `alg_tc06` | SIL | `alg_sil_report.html` | **PASS (SIL)** |
 | **FR-05** | `WRN-FR-01`, `WRN-FR-03..WRN-FR-07` | `BSD_Warning_SWC` (`Warning_Step`) | `wrn_tc01..wrn_tc09` | SIL | `wrn_sil_report.html` | **PASS (SIL)** |
 | **FR-06** | `RIN-FR-01..RIN-FR-10` | `BSD_RadarInput_SWC`, `Com` | `rin_tc01..rin_tc07` | SIL | `rin_sil_report.html` | **PASS (SIL)** |
@@ -24,7 +24,7 @@
 | **FR-12** | `VSG-FR-03`, `VSG-FR-12`, `VSG-FR-13`, `VSG-FR-14`, `VSG-FR-15` | `BSD_VehicleSignals_SWC` | `vsg_tc05`, `vsg_tc06`, `vsg_tc08` | SIL | `vsg_sil_report.html` | **PASS (SIL)** |
 | **FR-13** | `VSG-FR-04`, `VSG-FR-08`, `VSG-FR-09`, `VSG-FR-14` | `BSD_VehicleSignals_SWC` | `vsg_tc02`, `vsg_tc08` | SIL | `vsg_sil_report.html` | **PASS (SIL)** |
 | **FR-14** | `ALG-FR-08`, `ALG-FR-09` | `BSD_Algorithm_SWC` | `alg_tc02`, `alg_tc07` | SIL | `alg_sil_report.html` | **PASS (SIL)** |
-| **FR-15** | `DIA-FR-01..DIA-FR-07`, `ALG-FR-03`, `ALG-FR-12` | `BSD_Diagnostic_SWC`, `BSD_Algorithm_SWC` | `dia_tc01..dia_tc06`, `alg_tc08`, `alg_tc09` | SIL | `dia_sil_report.html`, `alg_sil_report.html` | **PASS (SIL)** |
+| **FR-15** | `DIA-FR-01..DIA-FR-07`, `ALG-FR-03`, `ALG-FR-12` | `BSD_Diagnostic_SWC`, `BSD_Algorithm_SWC` | `dia_tc01..dia_tc06`, `alg_tc08`, `alg_tc09`, `alg_tc11`, `alg_tc12` | SIL | `dia_sil_report.html`, `alg_sil_report.html` | **PASS (SIL)** |
 
 ---
 
@@ -34,10 +34,11 @@
 | --- | --- | --- | --- | --- | --- |
 | `BSD_VehicleSignals_SWC` | `test_vsg_sil.py` | 26 | 0 | 0 | `05_Verification/reports/vsg_sil_report.html` |
 | `BSD_RadarInput_SWC` | `test_rin_sil.py` | 13 | 0 | 0 | `05_Verification/reports/rin_sil_report.html` |
-| `BSD_Algorithm_SWC` | `test_alg_sil.py` | 14 | 0 | 0 | `05_Verification/reports/alg_sil_report.html` |
+| `BSD_Algorithm_SWC` | `test_alg_sil.py` | 17 | 0 | 0 | `05_Verification/reports/alg_sil_report.html` |
 | `BSD_Warning_SWC` | `test_wrn_sil.py` | 9 | 0 | 0 | `05_Verification/reports/wrn_sil_report.html` |
 | `BSD_Diagnostic_SWC` | `test_dia_sil.py` | 10 | 0 | 0 | `05_Verification/reports/dia_sil_report.html` |
-| **Total** | **5 suites** | **72** | **0** | **0** | — |
+| **Integration (5-SWC chain)** | `integration/test_bsd_integration_sil.py` | 7 | 0 | 0 | `ci_sil_report.html` (CI / Pages) |
+| **Total** | **6 suites** | **82** | **0** | **0** | — |
 
 ---
 
@@ -45,7 +46,8 @@
 
 - **Total System Functional Requirements:** 15 (`FR-01` .. `FR-15`)
 - **SIL Verified:** 14 / 15 (`FR-11` pending static code review of `MyRTOS` / `main.c`)
-- **Defects Logged & Closed:** 7 / 7 (`DEF-001` .. `DEF-007`) — see [Defect_Log.md](../05_Verification/reports/Defect_Log.md)
+- **Structural Coverage (`gcov -b`):** 4/5 SWCs at 100% raw line/branch/call; `VehicleSignals.c` justified — see [Coverage_Justification.md](../05_Verification/reports/Coverage_Justification.md)
+- **Defects Logged:** 11 total — **7 Closed** (`DEF-001`..`DEF-007`) + **4 Open Requirement Defects** (`DEF-008`..`DEF-011`) — see [Defect_Log.md](../05_Verification/reports/Defect_Log.md)
 
 ---
 
