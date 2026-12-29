@@ -2,7 +2,7 @@
 #define PduR_H_
 
 #include "Std_Types.h"
-#include "../can/Can_GeneralTypes.h"
+#include "../../Mcal/Can/Can_GeneralTypes.h"
 #include "PduR_Types.h"
 
 /* Initialize (empty for now) */

@@ -20,6 +20,7 @@
 | **DEF-009** | 2026-12-29 | `BSD_Algorithm_SWC` | `ALG-FR-04`, `ALG-FR-05`, `FR-04` | Req. Review (`test_alg_tc01`) | Medium | **Open (Req. Defect)** |
 | **DEF-010** | 2026-12-29 | `BSD_Diagnostic_SWC` | `DIA-FR-01..07`, `FR-15` | Req. Review (`test_int_tc01`) | Medium | **Open (Req. Defect)** |
 | **DEF-011** | 2026-12-29 | `BSD_Algorithm_SWC` | `ALG-FR-08`, `FR-14` | Req. Review (no lower speed bound) | Low | **Open (Req. Defect)** |
+| **DEF-012** | 2026-12-29 | `BSW / PduR` (`PduR.c`, `PduR.h`) | BSW Routing Contract | `PDUR-TC-05..09` (Unity TDD) | High | Closed (Verified) |
 
 
 ---
@@ -108,3 +109,14 @@
 - **Description:** `ALG-FR-08` only defines an upper highway suppression limit (`>= 100.0 km/h`). At `Vehicle_Speed = 0 km/h` with a nearby object (`2.0 m`), the system still activates `BSD_WARNING` (nuisance alerts in traffic/parking).
 - **Expected (Proposed v2.0):** Define an active speed window (e.g., `10.0 km/h <= Speed < 100.0 km/h`) with documented standstill suppression behavior.
 - **Planned Fix:** Update `FR-14` / `ALG-FR-08` and `Algorithm.slx`, add standstill BVA test (`9.99`, `10.0`, `0.0 km/h`).
+
+---
+
+## Closed BSW / Hand-Written C Defects (TDD)
+
+### DEF-012: Missing `NULL`/DLC validation and non-portable `#include` paths in `PduR`
+- **Test Level:** Unit Test (Unity-style C harness: `05_Verification/bsw/pdur/test_pdur.c`)
+- **Severity / Status:** High · **Closed (Verified)**
+- **Description (TDD Red — 5/9 failed):** `PduR_CanIfRxIndication` forwarded `NULL` `Data` pointers and `DLC > 8` straight to `Com_RxIndication`. `PduR_ComTransmit` forwarded `NULL` `PduInfoPtr`, `NULL` `SduDataPtr`, and `SduLength > 8` to `CanIf_Transmit` (returning `E_OK` instead of `E_NOT_OK`). Additionally, `PduR.c` included `../CanIf/CanIf.h` (folder is lowercase `canif`) and `PduR.h` included `../can/Can_GeneralTypes.h` (folder is `Mcal/Can`), breaking case-sensitive Linux builds.
+- **Fix:** Added `PDUR_CAN_MAX_DLC (8U)` with `NULL_PTR` and `DLC <= 8` guards in `PduR.c` and fixed `#include` paths in `PduR.c` / `PduR.h`.
+- **Verification (TDD Green):** Re-ran `test_pdur.exe` (**9/9 PASS**) with `gcov -b`: **100.00% line (11/11), 100.00% branch (10/10), 100.00% call (2/2)**.
