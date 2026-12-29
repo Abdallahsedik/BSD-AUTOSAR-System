@@ -51,6 +51,7 @@ static void test_bsw_int_03_tx_warning_end_to_end(void)
     TEST_ASSERT_EQUAL_UINT8(E_OK, Com_SendSignal(COM_SIG_WARNING_STATE_RIGHT, &right));
     TEST_ASSERT_EQUAL_INT(2, g_int_can_spy.write_count);
     TEST_ASSERT_EQUAL_INT(0x300, (int)g_int_can_spy.last_can_id);
+    TEST_ASSERT_EQUAL_UINT8(2U, g_int_can_spy.last_length);
     TEST_ASSERT_EQUAL_UINT8(2U, g_int_can_spy.last_data[0]);
     TEST_ASSERT_EQUAL_UINT8(1U, g_int_can_spy.last_data[1]);
 }

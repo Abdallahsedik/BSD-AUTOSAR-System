@@ -59,6 +59,9 @@ void task1(void)
         /* This fills the Com_RxIpduBuffer with fresh CAN data */
         Can_MainFunction_Read();
 
+        /* 2b. Monitor cyclic RX deadlines (20 ms cycle, 5 cycles = 100 ms) */
+        Com_MainFunctionRx();
+
         /* 3. Execute AUTOSAR Runnables */
         /* These will call Rte_IRead -> Com_ReceiveSignal to get CAN data */
         RE_RadarInput_Run();

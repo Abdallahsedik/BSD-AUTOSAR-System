@@ -21,6 +21,7 @@ static void test_com_tc01_send_8bit_tx_signals(void)
     TEST_ASSERT_EQUAL_UINT8(E_OK, Com_SendSignal(COM_SIG_WARNING_STATE_RIGHT, &right));
     TEST_ASSERT_EQUAL_INT(2, g_pdur_tx_spy.call_count);
     TEST_ASSERT_EQUAL_UINT8(COM_IPDU_TX_WARNING, g_pdur_tx_spy.last_pdu_id);
+    TEST_ASSERT_EQUAL_UINT8(2U, g_pdur_tx_spy.last_length);
     TEST_ASSERT_EQUAL_UINT8(2U, g_pdur_tx_spy.last_data[0]);
     TEST_ASSERT_EQUAL_UINT8(1U, g_pdur_tx_spy.last_data[1]);
 }
@@ -128,6 +129,7 @@ static void test_com_tc10_tx_led_and_pdur_error_propagation(void)
 
     TEST_ASSERT_EQUAL_UINT8(E_OK, Com_SendSignal(COM_SIG_LED_LEFT, &left));
     TEST_ASSERT_EQUAL_UINT8(COM_IPDU_TX_LED, g_pdur_tx_spy.last_pdu_id);
+    TEST_ASSERT_EQUAL_UINT8(2U, g_pdur_tx_spy.last_length);
     TEST_ASSERT_EQUAL_UINT8(1U, g_pdur_tx_spy.last_data[0]);
 
     g_pdur_tx_spy.return_value = E_NOT_OK;

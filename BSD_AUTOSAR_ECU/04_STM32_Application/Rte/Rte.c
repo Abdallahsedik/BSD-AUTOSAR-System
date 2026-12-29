@@ -45,18 +45,26 @@ static DiagEventStatus_T g_Diag_TurnSignal_Event;
 /* 2. RADARINPUT SWC IMPLEMENTATIONS                                          */
 /* ========================================================================== */
 
-/* Reads raw data from CAN via COM module */
+/* Reads raw data from CAN via COM module (fail-safe sentinel if COM returns E_NOT_OK) */
 Distance_Raw_T Rte_IRead_RadarInput_RE_RadarInput_Run_RPort_RadarLeft_Distance_Raw(void) {
-    Distance_Raw_T val = 0U; Com_ReceiveSignal(COM_SIG_RADAR_LEFT_DIST, (void*)&val); return val;
+    Distance_Raw_T val = 0xFFFFU;
+    if (Com_ReceiveSignal(COM_SIG_RADAR_LEFT_DIST, (void*)&val) != E_OK) { return 0xFFFFU; }
+    return val;
 }
 Status_Raw_T Rte_IRead_RadarInput_RE_RadarInput_Run_RPort_RadarLeft_Status_Raw(void) {
-    Status_Raw_T val = 0U; Com_ReceiveSignal(COM_SIG_RADAR_LEFT_STATUS, (void*)&val); return val;
+    Status_Raw_T val = 1U;
+    if (Com_ReceiveSignal(COM_SIG_RADAR_LEFT_STATUS, (void*)&val) != E_OK) { return 1U; }
+    return val;
 }
 Distance_Raw_T Rte_IRead_RadarInput_RE_RadarInput_Run_RPort_RadarRight_Distance_Raw(void) {
-    Distance_Raw_T val = 0U; Com_ReceiveSignal(COM_SIG_RADAR_RIGHT_DIST, (void*)&val); return val;
+    Distance_Raw_T val = 0xFFFFU;
+    if (Com_ReceiveSignal(COM_SIG_RADAR_RIGHT_DIST, (void*)&val) != E_OK) { return 0xFFFFU; }
+    return val;
 }
 Status_Raw_T Rte_IRead_RadarInput_RE_RadarInput_Run_RPort_RadarRight_Status_Raw(void) {
-    Status_Raw_T val = 0U; Com_ReceiveSignal(COM_SIG_RADAR_RIGHT_STATUS, (void*)&val); return val;
+    Status_Raw_T val = 1U;
+    if (Com_ReceiveSignal(COM_SIG_RADAR_RIGHT_STATUS, (void*)&val) != E_OK) { return 1U; }
+    return val;
 }
 
 /* Writes processed data to Inter-SWC Buffers */
@@ -78,18 +86,26 @@ void Rte_IWrite_RadarInput_RE_RadarInput_Run_PPort_RadarData_Right_Status(RadarS
 /* 3. VEHICLESIGNALS SWC IMPLEMENTATIONS                                      */
 /* ========================================================================== */
 
-/* Reads raw data from CAN via COM module */
+/* Reads raw data from CAN via COM module (out-of-range sentinel if COM returns E_NOT_OK) */
 Gear_Raw_T Rte_IRead_VehicleSignals_RE_VehicleSignals_Run_RPort_Gear_Raw_Gear_Raw(void) {
-    Gear_Raw_T val = 0U; Com_ReceiveSignal(COM_SIG_GEAR, (void*)&val); return val;
+    Gear_Raw_T val = 0xFFU;
+    if (Com_ReceiveSignal(COM_SIG_GEAR, (void*)&val) != E_OK) { return 0xFFU; }
+    return val;
 }
 Steering_Raw_T Rte_IRead_VehicleSignals_RE_VehicleSignals_Run_RPort_Steering_Raw_Raw_steering(void) {
-    Steering_Raw_T val = 0; Com_ReceiveSignal(COM_SIG_STEERING_ANGLE, (void*)&val); return val;
+    Steering_Raw_T val = (Steering_Raw_T)0x7FFF;
+    if (Com_ReceiveSignal(COM_SIG_STEERING_ANGLE, (void*)&val) != E_OK) { return (Steering_Raw_T)0x7FFF; }
+    return val;
 }
 TurnSignal_Raw_T Rte_IRead_VehicleSignals_RE_VehicleSignals_Run_RPort_TurnSignal_Raw_Raw_turn_sig(void) {
-    TurnSignal_Raw_T val = 0U; Com_ReceiveSignal(COM_SIG_TURN_SIGNAL, (void*)&val); return val;
+    TurnSignal_Raw_T val = 0xFFU;
+    if (Com_ReceiveSignal(COM_SIG_TURN_SIGNAL, (void*)&val) != E_OK) { return 0xFFU; }
+    return val;
 }
 Speed_Raw_T Rte_IRead_VehicleSignals_RE_VehicleSignals_Run_RPort_Vehicle_Speed_Raw_Vehicle_Speed_Raw(void) {
-    Speed_Raw_T val = 0U; Com_ReceiveSignal(COM_SIG_VEHICLE_SPEED, (void*)&val); return val;
+    Speed_Raw_T val = 0xFFFFU;
+    if (Com_ReceiveSignal(COM_SIG_VEHICLE_SPEED, (void*)&val) != E_OK) { return 0xFFFFU; }
+    return val;
 }
 
 /* Writes processed data to Inter-SWC Buffers */

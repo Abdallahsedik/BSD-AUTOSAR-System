@@ -5,6 +5,13 @@
 #define COM_CAN_MAX_DLC       (8u)
 #define COM_RX_TIMEOUT_CYCLES (5u) /* 5 x 20 ms = 100 ms RX deadline */
 
+/* Configured DLC per TX I-PDU (matches signal layout in Com_SignalConfig) */
+static const uint8 Com_TxPduDlc[COM_NUM_TX_PDUS] =
+{
+    2u, /* COM_IPDU_TX_WARNING (0x300: byte 0 Left, byte 1 Right) */
+    2u  /* COM_IPDU_TX_LED     (0x301: byte 0 Left, byte 1 Right) */
+};
+
 /* Minimum required DLC per RX I-PDU (matches signal layout in Com_SignalConfig) */
 static const uint8 Com_RxPduMinDlc[COM_NUM_RX_PDUS] =
 {
@@ -78,10 +85,10 @@ uint8 Com_SendSignal(uint16 SignalId, const void* SignalDataPtr)
         Com_TxIpduBuffer[cfg->PduId][byte_idx + 1] = (uint8)((value >> 8) & 0xFF);  /* High byte */
     }
 
-    /* Prepare PduInfo for PduR */
+    /* Prepare PduInfo for PduR using configured TX PDU DLC */
     PduInfoType pduInfo;
     pduInfo.SduDataPtr = Com_TxIpduBuffer[cfg->PduId];
-    pduInfo.SduLength = 8;
+    pduInfo.SduLength  = Com_TxPduDlc[cfg->PduId];
 
     /* Request transmission */
     return PduR_ComTransmit(cfg->PduId, &pduInfo);
