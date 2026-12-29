@@ -99,10 +99,14 @@ void Com_RxIndication(PduIdType RxPduId, uint8* Data, uint8 DLC)
 
     if ((RxPduId < COM_NUM_RX_PDUS) && (Data != NULL_PTR) && (DLC <= COM_CAN_MAX_DLC))
     {
-        /* Copy only the received DLC bytes into the specific RX PDU buffer */
-        for (i = 0; i < DLC; i++)
+        /* Copy received DLC bytes and zero the remaining tail to prevent stale reads */
+        for (i = 0u; i < DLC; i++)
         {
             Com_RxIpduBuffer[RxPduId][i] = Data[i];
+        }
+        for (i = DLC; i < COM_CAN_MAX_DLC; i++)
+        {
+            Com_RxIpduBuffer[RxPduId][i] = 0u;
         }
     }
 }

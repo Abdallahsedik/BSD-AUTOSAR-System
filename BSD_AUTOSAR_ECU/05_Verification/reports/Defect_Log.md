@@ -121,18 +121,18 @@
 - **Severity / Status:** High · **Closed (Verified)**
 - **Description (TDD Red — 5/9 failed):** `PduR_CanIfRxIndication` forwarded `NULL` `Data` pointers and `DLC > 8` straight to `Com_RxIndication`. `PduR_ComTransmit` forwarded `NULL` `PduInfoPtr`, `NULL` `SduDataPtr`, and `SduLength > 8` to `CanIf_Transmit` (returning `E_OK` instead of `E_NOT_OK`). Additionally, `PduR.c` included `../CanIf/CanIf.h` (folder is lowercase `canif`) and `PduR.h` included `../can/Can_GeneralTypes.h` (folder is `Mcal/Can`), breaking case-sensitive Linux builds.
 - **Fix:** Added `PDUR_CAN_MAX_DLC (8U)` with `NULL_PTR` and `DLC <= 8` guards in `PduR.c` and fixed `#include` paths in `PduR.c` / `PduR.h`.
-- **Verification (TDD Green):** Re-ran `test_pdur.exe` (**9/9 PASS**) with `gcov -b`: **100.00% line (11/11), 100.00% branch (10/10), 100.00% call (2/2)**.
+- **Verification (TDD Green):** Re-ran `test_pdur.exe` (**10/10 PASS**) with `gcov -b`: **100.00% line (11/11), 100.00% branch (10/10), 100.00% call (2/2)**.
 
 ### DEF-013: Missing `NULL`/DLC guards and non-portable `#include` paths in `CanIf`
 - **Test Level:** Unit Test (Unity-style C harness: `05_Verification/bsw/canif/test_canif.c`)
 - **Severity / Status:** Medium · **Closed (Verified)**
 - **Description (TDD Red — 4/10 failed):** `CanIf_Transmit` forwarded `NULL` `SduDataPtr` and `SduLength > 8` (returning `E_OK`). `CanIf_RxIndication` forwarded `NULL` `Data` and `DLC > 8`. Also `CanIf.c`/`CanIf.h` referenced `../Can/...` instead of `../../Mcal/Can/...`.
 - **Fix:** Added `CANIF_CAN_MAX_DLC (8u)`, `NULL_PTR`, and `DLC <= 8` checks in `CanIf.c` and fixed `#include` paths in `CanIf.c` / `CanIf.h`.
-- **Verification (TDD Green):** Re-ran `test_canif.exe` (**10/10 PASS**) with `gcov -b`: **94.87% line (37/39), 100.00% branches executed (28), 92.86% taken at least once (26/28), 100.00% call (5/5)**.
+- **Verification (TDD Green):** Re-ran `test_canif.exe` (**14/14 PASS**) with `gcov -b`: **100.00% line (39/39), 100.00% branches executed (28/28), 100.00% taken at least once (28/28), 100.00% call (5/5)**.
 
 ### DEF-014: Buffer overflow, wrong-direction read, DLC over-read, and missing `NULL` guards in `Com`
 - **Test Level:** Unit Test (Unity-style C harness: `05_Verification/bsw/com/test_com.c`)
 - **Severity / Status:** Critical (Memory Safety) · **Closed (Verified)**
 - **Description (TDD Red — 3/7 failed):** `Com_SendSignal` lacked `cfg->IsTx` and `PduId < COM_NUM_TX_PDUS` checks (passing an RX signal wrote out-of-bounds past `Com_TxIpduBuffer[2][8]`). `Com_ReceiveSignal` lacked `!cfg->IsTx` check. `Com_RxIndication` ignored `DLC` (`(void)DLC;`) and unconditionally copied 8 bytes (reading past shorter 1–2 byte buffers and overwriting adjacent signals). All three functions lacked `NULL_PTR` checks.
-- **Fix:** Added `COM_CAN_MAX_DLC (8u)`, `NULL_PTR`, direction (`IsTx`), PDU-bounds, and `DLC <= 8` guards in `Com.c`, and changed `Com_RxIndication` to copy exactly `DLC` bytes.
-- **Verification (TDD Green):** Re-ran `test_com.exe` (**9/9 PASS**, including `COM-TC-09` invalid `RxPduId` test) with `gcov -b`: **89.19% line (33/37), 93.75% branches executed (32), 81.25% taken at least once (26/32), 100.00% call (1/1)**.
+- **Fix:** Added `COM_CAN_MAX_DLC (8u)`, `NULL_PTR`, direction (`IsTx`), PDU-bounds, and `DLC <= 8` guards in `Com.c`. Updated `Com_RxIndication` to copy exactly `DLC` bytes and zero the remaining tail (`DLC .. 7`) so shorter subsequent frames never leave stale bytes readable with `E_OK`.
+- **Verification (TDD Green):** Re-ran `test_com.exe` (**13/13 PASS**, including `COM-TC-09` invalid `RxPduId` and `COM-TC-13` tail-zeroing tests) with `gcov -b`: **89.74% line (35/39), 94.12% branches executed (32/34), 82.35% taken at least once (28/34), 100.00% call (1/1)**.

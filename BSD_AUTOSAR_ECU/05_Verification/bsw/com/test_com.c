@@ -174,13 +174,13 @@ static void test_com_tc12_reinit_clears_buffers(void)
     TEST_ASSERT_EQUAL_UINT8(1U, g_pdur_tx_spy.last_data[1]);
 }
 
-/* COM-TC-13: Short RX frame after 8-byte frame documents partial-copy retention */
-static void test_com_tc13_short_rx_retains_unwritten_bytes(void)
+/* COM-TC-13: Short RX frame after 3-byte frame clears trailing tail bytes (no stale reads) */
+static void test_com_tc13_short_rx_zeros_tail_bytes(void)
 {
     uint8 full_frame[8]  = {0x11, 0x22, 0x33, 0, 0, 0, 0, 0};
     uint8 short_frame[2] = {0x44, 0x55};
     uint16 dist = 0U;
-    uint8 status = 0U;
+    uint8 status = 0xAAU;
 
     Com_RxIndication(COM_IPDU_RX_RADAR_L, full_frame, 3U);
     Com_RxIndication(COM_IPDU_RX_RADAR_L, short_frame, 2U);
@@ -188,7 +188,7 @@ static void test_com_tc13_short_rx_retains_unwritten_bytes(void)
     TEST_ASSERT_EQUAL_UINT8(E_OK, Com_ReceiveSignal(COM_SIG_RADAR_LEFT_DIST, &dist));
     TEST_ASSERT_EQUAL_INT(0x5544, (int)dist);
     TEST_ASSERT_EQUAL_UINT8(E_OK, Com_ReceiveSignal(COM_SIG_RADAR_LEFT_STATUS, &status));
-    TEST_ASSERT_EQUAL_UINT8(0x33U, status);
+    TEST_ASSERT_EQUAL_UINT8(0U, status);
 }
 
 int main(void)
@@ -206,6 +206,6 @@ int main(void)
     RUN_TEST(test_com_tc10_tx_led_and_pdur_error_propagation);
     RUN_TEST(test_com_tc11_receive_16bit_le_edge_values);
     RUN_TEST(test_com_tc12_reinit_clears_buffers);
-    RUN_TEST(test_com_tc13_short_rx_retains_unwritten_bytes);
+    RUN_TEST(test_com_tc13_short_rx_zeros_tail_bytes);
     return UNITY_END();
 }
