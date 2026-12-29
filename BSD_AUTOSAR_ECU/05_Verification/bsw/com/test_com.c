@@ -71,19 +71,26 @@ static void test_com_tc06_receive_rejects_tx_signal_id(void)
     TEST_ASSERT_EQUAL_UINT8(E_NOT_OK, Com_ReceiveSignal(COM_SIG_WARNING_STATE_LEFT, &val));
 }
 
-/* COM-TC-07: Com_RxIndication must only copy DLC bytes, not all 8 (TDD RED) */
+/* COM-TC-07: Com_RxIndication must only copy DLC bytes (valid 3-byte RADAR_L, no overread; 2-byte rejected) */
 static void test_com_tc07_rx_respects_dlc_no_overread(void)
 {
-    /* Radar Left: bytes 0-1 = dist, byte 2 = status. With DLC=2, byte 2 must stay 0. */
-    uint8 frame[8] = {0x34, 0x12, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+    /* Frame has 0xFF in bytes 3..7; DLC=3 copies only bytes 0..2 and leaves tail untouched. */
+    uint8 frame[8] = {0x34, 0x12, 0x01, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+    uint16 dist = 0U;
     uint8 status = 0xAAU;
 
-    Com_RxIndication(COM_IPDU_RX_RADAR_L, frame, 2U);
+    Com_RxIndication(COM_IPDU_RX_RADAR_L, frame, 3U);
+    TEST_ASSERT_EQUAL_UINT8(E_OK, Com_ReceiveSignal(COM_SIG_RADAR_LEFT_DIST, &dist));
+    TEST_ASSERT_EQUAL_INT(0x1234, (int)dist);
     TEST_ASSERT_EQUAL_UINT8(E_OK, Com_ReceiveSignal(COM_SIG_RADAR_LEFT_STATUS, &status));
-    TEST_ASSERT_EQUAL_UINT8(0U, status);
+    TEST_ASSERT_EQUAL_UINT8(0x01U, status);
+
+    /* Truncated DLC=2 for RADAR_L (min 3) is rejected & invalidates PDU */
+    Com_RxIndication(COM_IPDU_RX_RADAR_L, frame, 2U);
+    TEST_ASSERT_EQUAL_UINT8(E_NOT_OK, Com_ReceiveSignal(COM_SIG_RADAR_LEFT_STATUS, &status));
 }
 
-/* COM-TC-08: Reject NULL pointers and DLC > 8 safely */
+/* COM-TC-08: Reject NULL pointers and invalidate RX PDU on NULL / DLC > 8 */
 static void test_com_tc08_reject_null_and_dlc_over_8(void)
 {
     uint8 frame[8] = {0x99, 0x99, 0x99, 0x99, 0x99, 0x99, 0x99, 0x99};
@@ -94,9 +101,11 @@ static void test_com_tc08_reject_null_and_dlc_over_8(void)
     TEST_ASSERT_EQUAL_INT(0, g_pdur_tx_spy.call_count);
 
     Com_RxIndication(COM_IPDU_RX_BCM, NULL, 1U);
+    TEST_ASSERT_EQUAL_UINT8(E_NOT_OK, Com_ReceiveSignal(COM_SIG_TURN_SIGNAL, &turn));
+
     Com_RxIndication(COM_IPDU_RX_BCM, frame, 9U);
-    TEST_ASSERT_EQUAL_UINT8(E_OK, Com_ReceiveSignal(COM_SIG_TURN_SIGNAL, &turn));
-    TEST_ASSERT_EQUAL_UINT8(0U, turn);
+    TEST_ASSERT_EQUAL_UINT8(E_NOT_OK, Com_ReceiveSignal(COM_SIG_TURN_SIGNAL, &turn));
+    TEST_ASSERT_EQUAL_UINT8(0xAAU, turn);
 }
 
 /* COM-TC-09: Ignore out-of-range RxPduId (>= COM_NUM_RX_PDUS) safely */
@@ -174,21 +183,61 @@ static void test_com_tc12_reinit_clears_buffers(void)
     TEST_ASSERT_EQUAL_UINT8(1U, g_pdur_tx_spy.last_data[1]);
 }
 
-/* COM-TC-13: Short RX frame after 3-byte frame clears trailing tail bytes (no stale reads) */
-static void test_com_tc13_short_rx_zeros_tail_bytes(void)
+/* COM-TC-13: Truncated RX frame (< min PDU DLC) invalidates PDU so stale data is not E_OK */
+static void test_com_tc13_short_rx_invalidates_pdu(void)
 {
-    uint8 full_frame[8]  = {0x11, 0x22, 0x33, 0, 0, 0, 0, 0};
+    uint8 full_frame[8]  = {0x11, 0x22, 0x01, 0, 0, 0, 0, 0};
     uint8 short_frame[2] = {0x44, 0x55};
-    uint16 dist = 0U;
+    uint16 dist = 0x9999U;
     uint8 status = 0xAAU;
 
     Com_RxIndication(COM_IPDU_RX_RADAR_L, full_frame, 3U);
     Com_RxIndication(COM_IPDU_RX_RADAR_L, short_frame, 2U);
 
-    TEST_ASSERT_EQUAL_UINT8(E_OK, Com_ReceiveSignal(COM_SIG_RADAR_LEFT_DIST, &dist));
-    TEST_ASSERT_EQUAL_INT(0x5544, (int)dist);
-    TEST_ASSERT_EQUAL_UINT8(E_OK, Com_ReceiveSignal(COM_SIG_RADAR_LEFT_STATUS, &status));
-    TEST_ASSERT_EQUAL_UINT8(0U, status);
+    TEST_ASSERT_EQUAL_UINT8(E_NOT_OK, Com_ReceiveSignal(COM_SIG_RADAR_LEFT_DIST, &dist));
+    TEST_ASSERT_EQUAL_UINT8(E_NOT_OK, Com_ReceiveSignal(COM_SIG_RADAR_LEFT_STATUS, &status));
+}
+
+/* COM-TC-14: DLC > 8 after valid frame invalidates PDU (old data no longer readable with E_OK) */
+static void test_com_tc14_dlc_over_8_invalidates_prior_data(void)
+{
+    uint8 valid_frame[2]   = {0x88, 0x13}; /* 5000 */
+    uint8 invalid_frame[8] = {0xFF, 0xFF, 0, 0, 0, 0, 0, 0};
+    uint16 speed = 0U;
+
+    Com_RxIndication(COM_IPDU_RX_ABS, valid_frame, 2U);
+    TEST_ASSERT_EQUAL_UINT8(E_OK, Com_ReceiveSignal(COM_SIG_VEHICLE_SPEED, &speed));
+    TEST_ASSERT_EQUAL_INT(5000, (int)speed);
+
+    Com_RxIndication(COM_IPDU_RX_ABS, invalid_frame, 9U);
+    TEST_ASSERT_EQUAL_UINT8(E_NOT_OK, Com_ReceiveSignal(COM_SIG_VEHICLE_SPEED, &speed));
+}
+
+/* COM-TC-15: RX deadline timeout invalidates signal; fresh RX recovers to E_OK */
+static void test_com_tc15_rx_timeout_and_recovery(void)
+{
+    uint8 frame[2] = {0x10, 0x27}; /* 10000 */
+    uint16 speed = 0U;
+    uint8 i;
+
+    Com_RxIndication(COM_IPDU_RX_ABS, frame, 2U);
+    TEST_ASSERT_EQUAL_UINT8(E_OK, Com_ReceiveSignal(COM_SIG_VEHICLE_SPEED, &speed));
+
+    /* 4 cycles (< 5): still valid */
+    for (i = 0U; i < 4U; i++)
+    {
+        Com_MainFunctionRx();
+    }
+    TEST_ASSERT_EQUAL_UINT8(E_OK, Com_ReceiveSignal(COM_SIG_VEHICLE_SPEED, &speed));
+
+    /* 5th cycle: deadline expired -> E_NOT_OK */
+    Com_MainFunctionRx();
+    TEST_ASSERT_EQUAL_UINT8(E_NOT_OK, Com_ReceiveSignal(COM_SIG_VEHICLE_SPEED, &speed));
+
+    /* Fresh valid RX recovers */
+    Com_RxIndication(COM_IPDU_RX_ABS, frame, 2U);
+    TEST_ASSERT_EQUAL_UINT8(E_OK, Com_ReceiveSignal(COM_SIG_VEHICLE_SPEED, &speed));
+    TEST_ASSERT_EQUAL_INT(10000, (int)speed);
 }
 
 int main(void)
@@ -206,6 +255,8 @@ int main(void)
     RUN_TEST(test_com_tc10_tx_led_and_pdur_error_propagation);
     RUN_TEST(test_com_tc11_receive_16bit_le_edge_values);
     RUN_TEST(test_com_tc12_reinit_clears_buffers);
-    RUN_TEST(test_com_tc13_short_rx_zeros_tail_bytes);
+    RUN_TEST(test_com_tc13_short_rx_invalidates_pdu);
+    RUN_TEST(test_com_tc14_dlc_over_8_invalidates_prior_data);
+    RUN_TEST(test_com_tc15_rx_timeout_and_recovery);
     return UNITY_END();
 }

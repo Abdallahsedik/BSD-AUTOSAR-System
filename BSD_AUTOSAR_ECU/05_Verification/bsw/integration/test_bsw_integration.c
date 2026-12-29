@@ -72,6 +72,43 @@ static void test_bsw_int_04_stopped_blocks_full_stack(void)
     TEST_ASSERT_EQUAL_INT(0, g_int_can_spy.write_count);
 }
 
+/* BSW-INT-05: Truncated 0x200 frame (2 bytes) after valid 3-byte frame invalidates PDU end-to-end */
+static void test_bsw_int_05_truncated_0x200_rejected_end_to_end(void)
+{
+    uint8 valid_frame[3]     = {0xC8, 0x00, 0x01}; /* 2.00 m, status = 1 (RADAR_FAIL) */
+    uint8 truncated_frame[2] = {0x64, 0x00};       /* 1.00 m, missing status byte */
+    uint16 dist = 0U;
+    uint8 status = 0U;
+
+    CanIf_RxIndication(0x200U, valid_frame, 3U);
+    CanIf_RxIndication(0x200U, truncated_frame, 2U);
+
+    TEST_ASSERT_EQUAL_UINT8(E_NOT_OK, Com_ReceiveSignal(COM_SIG_RADAR_LEFT_DIST, &dist));
+    TEST_ASSERT_EQUAL_UINT8(E_NOT_OK, Com_ReceiveSignal(COM_SIG_RADAR_LEFT_STATUS, &status));
+}
+
+/* BSW-INT-06: End-to-end RX timeout monitoring and recovery across Com_MainFunctionRx */
+static void test_bsw_int_06_rx_timeout_and_recovery_end_to_end(void)
+{
+    uint8 frame[2] = {0x88, 0x13}; /* 5000 */
+    uint16 speed = 0U;
+    uint8 i;
+
+    CanIf_RxIndication(0x100U, frame, 2U);
+    TEST_ASSERT_EQUAL_UINT8(E_OK, Com_ReceiveSignal(COM_SIG_VEHICLE_SPEED, &speed));
+    TEST_ASSERT_EQUAL_INT(5000, (int)speed);
+
+    for (i = 0U; i < 5U; i++)
+    {
+        Com_MainFunctionRx();
+    }
+    TEST_ASSERT_EQUAL_UINT8(E_NOT_OK, Com_ReceiveSignal(COM_SIG_VEHICLE_SPEED, &speed));
+
+    CanIf_RxIndication(0x100U, frame, 2U);
+    TEST_ASSERT_EQUAL_UINT8(E_OK, Com_ReceiveSignal(COM_SIG_VEHICLE_SPEED, &speed));
+    TEST_ASSERT_EQUAL_INT(5000, (int)speed);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -79,5 +116,7 @@ int main(void)
     RUN_TEST(test_bsw_int_02_rx_radar_left_end_to_end);
     RUN_TEST(test_bsw_int_03_tx_warning_end_to_end);
     RUN_TEST(test_bsw_int_04_stopped_blocks_full_stack);
+    RUN_TEST(test_bsw_int_05_truncated_0x200_rejected_end_to_end);
+    RUN_TEST(test_bsw_int_06_rx_timeout_and_recovery_end_to_end);
     return UNITY_END();
 }

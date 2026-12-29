@@ -18,4 +18,7 @@ uint8 Com_ReceiveSignal(uint16 SignalId, void* SignalDataPtr);
 /* Callback from PduR when a new I-PDU is received */
 void Com_RxIndication(PduIdType RxPduId, uint8* Data, uint8 DLC);
 
+/* Cyclic RX deadline monitoring (20 ms task) */
+void Com_MainFunctionRx(void);
+
 #endif /* COM_H_ */

@@ -46,8 +46,8 @@ Both uncovered branches in `VehicleSignals.c` are **unreachable defensive `defau
 | --- | --- | --- | --- | --- | --- | --- |
 | `PduR.c` | 10/10 PASS | 100.00% (11/11) | 100.00% (10/10) | 100.00% (10/10) | 100.00% (2/2) | Full Coverage |
 | `CanIf.c` | 14/14 PASS | 100.00% (39/39) | 100.00% (28/28) | 100.00% (28/28) | 100.00% (5/5) | Full Coverage |
-| `Com.c` | 13/13 PASS | 89.74% (35/39) | 94.12% (32/34) | 82.35% (28/34) | 100.00% (1/1) | Justified (`COV-DEV-004`) |
-| `BSW Integration` | 4/4 PASS | — | — | — | — | End-to-End `Com ↔ PduR ↔ CanIf` |
+| `Com.c` | 15/15 PASS | 92.98% (53/57) | 95.45% (42/44) | 84.09% (37/44) | 100.00% (1/1) | Justified (`COV-DEV-004`) |
+| `BSW Integration` | 6/6 PASS | — | — | — | — | End-to-End `Com ↔ PduR ↔ CanIf` |
 
 | ID | File & Lines | Uncovered Construct | Rationale |
 | --- | --- | --- | --- |
