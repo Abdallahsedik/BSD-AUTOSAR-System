@@ -166,7 +166,7 @@ SRS (00_Docs/) ──▶ SIL Testing (gcc + pytest) ──▶ Defect Log & RTM �
 - **Structural Coverage (`gcov`):** `gcov -b` runs across all 5 SWCs in CI — 4/5 at 100% raw line/branch/call (`RadarInput.c`, `Algorithm.c`, `Warning.c`, `Diagnostic.c`), and `VehicleSignals.c` at 92.94% line / 95.35% branch with both uncovered branches justified as unreachable defensive `default:` clauses in [`Coverage_Justification.md`](BSD_AUTOSAR_ECU/05_Verification/reports/Coverage_Justification.md).
 - **Defect Tracking & Traceability:** 7 defects identified and closed (`DEF-001`..`DEF-007` in [`Defect_Log.md`](BSD_AUTOSAR_ECU/05_Verification/reports/Defect_Log.md)); full FR-to-TC mapping in [`Traceability_Matrix.md`](BSD_AUTOSAR_ECU/00_Docs/Traceability_Matrix.md).
 - **Static Analysis:** `cppcheck --std=c99 --enable=warning,style,performance` runs across all 5 SWCs (0 warnings/errors).
-- **CI/CD:** GitHub Actions (`.github/workflows/ci.yml`) compiles all 5 Component runners with `--coverage` and the Integration runner, executes all 82 SIL tests, generates `gcov` branch reports, runs `cppcheck`, and uploads HTML/coverage artifacts on every push to `main`.
+- **CI/CD:** GitHub Actions (`.github/workflows/ci.yml`) compiles all 5 Component runners with `--coverage` and the Integration runner, executes all 82 SIL tests, generates `gcov` branch reports, runs `cppcheck`, uploads HTML/coverage artifacts, and deploys rendered HTML reports via GitHub Pages on every push to `main`.
 - **HIL / Physical Bench Testing:** Out of scope (no target ECU/CANoe hardware).
 ---
 
